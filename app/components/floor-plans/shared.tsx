@@ -27,34 +27,38 @@ export function RoomOverlayLabel({
 }: { room: Room; className?: string; inline?: boolean }) {
   const [name, alias] = room.resident ? splitResidentName(room.resident) : ["공실", null];
 
-  if (inline) {
-    return (
-      <span className={`pointer-events-none absolute inset-0 flex items-center justify-center px-0.5 leading-tight ${className}`}>
-        <span className="flex max-w-full items-center gap-1 whitespace-nowrap rounded bg-black/80 px-1.5 py-0.5">
-          <span className="text-[13px] font-bold text-white">{name}</span>
-          {alias && <span className="text-[12px] font-semibold text-white/80">{alias}</span>}
-          <span className="text-[12px] font-medium text-white/75">{shortRoomType(room.roomType)}</span>
-        </span>
-      </span>
-    );
-  }
-
   return (
-    <span className={`pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-0.5 text-center leading-tight ${className}`}>
-      <span className="flex max-w-full flex-col items-center rounded bg-black/80 px-1.5 py-0.5">
-        <span className="w-full break-all text-[13px] font-bold leading-tight text-white">
-          {name}
-        </span>
-        {alias && (
-          <span className="w-full break-all text-[12px] font-semibold leading-tight text-white/80">
-            {alias}
-          </span>
-        )}
-        <span className="w-full break-all text-[12px] font-medium leading-tight text-white/75">
-          {shortRoomType(room.roomType)}
-        </span>
+    <>
+      <span className="pointer-events-none absolute inset-0 flex items-center justify-center sm:hidden">
+        <span className="rounded-sm bg-black/85 text-[10px] font-bold leading-tight text-white">{room.id}</span>
+        <span className="sr-only">{room.resident ?? "공실"}</span>
       </span>
-    </span>
+      {inline ? (
+        <span className={`pointer-events-none absolute inset-0 hidden items-center justify-center px-0.5 sm:flex leading-tight ${className}`}>
+          <span className="flex max-w-full items-center gap-1 whitespace-nowrap rounded bg-black/80 px-1.5 py-0.5">
+            <span className="text-[13px] font-bold text-white">{name}</span>
+            {alias && <span className="text-[12px] font-semibold text-white/80">{alias}</span>}
+            <span className="text-[12px] font-medium text-white/75">{shortRoomType(room.roomType)}</span>
+          </span>
+        </span>
+      ) : (
+        <span className={`pointer-events-none absolute inset-0 hidden flex-col items-center justify-center px-0.5 sm:flex text-center leading-tight ${className}`}>
+          <span className="flex max-w-full flex-col items-center rounded bg-black/80 px-1.5 py-0.5">
+            <span className="w-full break-all text-[13px] font-bold leading-tight text-white">
+              {name}
+            </span>
+            {alias && (
+              <span className="w-full break-all text-[12px] font-semibold leading-tight text-white/80">
+                {alias}
+              </span>
+            )}
+            <span className="w-full break-all text-[12px] font-medium leading-tight text-white/75">
+              {shortRoomType(room.roomType)}
+            </span>
+          </span>
+        </span>
+      )}
+    </>
   );
 }
 

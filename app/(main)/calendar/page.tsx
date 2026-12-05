@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useRef, useEffect, useMemo } from 'react';
+import { useState, useRef, useEffect, useLayoutEffect, useMemo } from 'react';
 import { type FloorNumber, type Room, type TenantBar } from '@/app/lib/mock-data';
 import { fetchAllContractsForCalendar, type DbContract } from '@/app/lib/supabase-data';
 import { useEffectiveRooms } from '@/app/context/useEffectiveRooms';
@@ -13,8 +13,6 @@ import OccupancyTrendChart, { type TrendUnit } from '@/app/components/OccupancyT
 
 const FLOORS: FloorNumber[] = [1, 2, 3, 4, 5, 6];
 
-const ROOM_COL_WIDTH = 100;
-const ROW_HEIGHT = 34;
 const MONTH_H = 56;
 const DAY_H = 26;
 const FLOOR_ROW_H = 28;
@@ -122,7 +120,7 @@ function contractToTenantBar(c: DbContract): TenantBar {
 type CalendarGridProps = {
   visibleFloors: FloorNumber[];
   onSelectRoom: (room: Room) => void;
-  onSelectPastTenant: (contractId: string) => void;
+  onSelectContract: (contractId: string) => void;
   effectiveRooms: Room[];
   allMonths: MonthInfo[];
   yearGroups: YearGroup[];
@@ -138,7 +136,7 @@ type CalendarGridProps = {
 };
 
 function CalendarGrid({
-  visibleFloors, onSelectRoom, onSelectPastTenant, effectiveRooms,
+  visibleFloors, onSelectRoom, onSelectContract, effectiveRooms,
   allMonths, yearGroups, timelineStart, timelineEnd,
   totalDays, today, pastTenantsMap, futureTenantsMap, dayWidth, unit,
   hideFloorSeparator = false,
@@ -149,21 +147,32 @@ function CalendarGrid({
   // 단위에 따라 헤더/격자 굵기 조절
   const showDayHeader = unit === 'day' || unit === 'week';   // 일별 칸·격자
   const showDayNumbers = unit === 'day';                     // 날짜 숫자
-  const showMonthLabel = unit !== 'year';                    // N월 텍스트
   const HEADER_H = MONTH_H + (showDayHeader ? DAY_H : 0);
 
-  useEffect(() => {
-    if (scrollRef.current && todayOffset !== null) {
-      const el = scrollRef.current;
-      const centerX = todayOffset * dayWidth - el.clientWidth / 2;
-      el.scrollLeft = Math.max(0, centerX);
-    }
-  }, [todayOffset]);
+  const lastScrollLeft = useRef(0);
+  const roomColumnRef = useRef<HTMLDivElement>(null);
+  const previousScale = useRef<{ width: number; todayOffset: number | null } | null>(null);
+  useLayoutEffect(() => {
+    const el = scrollRef.current;
+    if (!el || todayOffset === null) return;
+    const center = (el.clientWidth - (roomColumnRef.current?.offsetWidth ?? 0)) / 2;
+    const previous = previousScale.current;
+    const day = previous && previous.todayOffset === todayOffset
+      ? (lastScrollLeft.current + center) / previous.width
+      : todayOffset + 0.5;
+    el.scrollLeft = Math.max(0, day * dayWidth - center);
+    lastScrollLeft.current = el.scrollLeft;
+    previousScale.current = { width: dayWidth, todayOffset };
+  }, [todayOffset, dayWidth]);
 
   return (
-    <div className="rounded-2xl border border-[#222222] overflow-hidden shadow-2xl">
-      <div ref={scrollRef} className="overflow-x-auto overflow-y-visible">
-        <div style={{ width: ROOM_COL_WIDTH + totalWidth, minWidth: 'max-content' }}>
+    <div className="min-w-0 rounded-2xl border border-[#222222] overflow-hidden shadow-2xl [--room-col:5rem] sm:[--room-col:100px]">
+      <div
+        ref={scrollRef}
+        onScroll={(e) => { lastScrollLeft.current = e.currentTarget.scrollLeft; }}
+        aria-label={`${visibleFloors.join(', ')}층 입실 일정`} role="region" tabIndex={0}
+        className="overflow-x-auto overscroll-x-contain">
+        <div style={{ width: `calc(var(--room-col) + ${totalWidth}px)` }}>
 
           {/* ── Month header ── */}
           <div
@@ -171,8 +180,9 @@ function CalendarGrid({
             style={{ height: MONTH_H, background: 'linear-gradient(180deg,#161616 0%,#111111 100%)' }}
           >
             <div
+              ref={roomColumnRef}
               className="sticky left-0 z-30 flex items-center justify-center text-xs font-semibold text-gray-400 tracking-wider uppercase border-r border-[#222222]"
-              style={{ width: ROOM_COL_WIDTH, minWidth: ROOM_COL_WIDTH, background: 'linear-gradient(180deg,#161616 0%,#111111 100%)' }}
+              style={{ width: 'var(--room-col)', minWidth: 'var(--room-col)', background: 'linear-gradient(180deg,#161616 0%,#111111 100%)' }}
             >
               호수
             </div>
@@ -180,24 +190,22 @@ function CalendarGrid({
               ? yearGroups.map((yg) => (
                   <div
                     key={yg.year}
-                    className="relative flex items-center justify-center border-r border-[#444]"
+                    className="relative flex items-center border-r border-[#444]"
                     style={{ width: yg.totalDays * dayWidth, minWidth: yg.totalDays * dayWidth }}
                   >
-                    <span className="text-base font-bold text-indigo-300 leading-none">{yg.year}</span>
+                    <span className="sticky left-[var(--room-col)] px-2 text-base font-bold text-indigo-300 leading-none">{yg.year}</span>
                   </div>
                 ))
               : allMonths.map((m, i) => (
                   <div
                     key={i}
-                    className="relative flex flex-col items-center justify-center gap-0.5 border-r border-[#222222] overflow-hidden"
+                    className="relative flex items-center border-r border-[#222222]"
                     style={{ width: m.days * dayWidth, minWidth: m.days * dayWidth, borderRightColor: m.month === 12 ? '#444' : '#222' }}
                   >
-                    {(showMonthLabel && m.month === 1) || dayWidth >= 5
-                      ? <span className="text-[11px] font-semibold text-indigo-400 leading-none">{m.year}</span>
-                      : null}
-                    {showMonthLabel && (
-                      <span className="text-sm font-bold text-gray-200 leading-none whitespace-nowrap">{m.month}월</span>
-                    )}
+                    <span className="sticky left-[var(--room-col)] flex flex-col gap-0.5 px-2">
+                      <span className="text-[11px] font-semibold leading-none text-indigo-400">{m.year}</span>
+                      <span className="whitespace-nowrap text-sm font-bold leading-none text-gray-200">{m.month}월</span>
+                    </span>
                   </div>
                 ))}
           </div>
@@ -210,7 +218,7 @@ function CalendarGrid({
           >
             <div
               className="sticky left-0 z-30 border-r border-[#222222]"
-              style={{ width: ROOM_COL_WIDTH, minWidth: ROOM_COL_WIDTH, backgroundColor: '#0D0D0D' }}
+              style={{ width: 'var(--room-col)', minWidth: 'var(--room-col)', backgroundColor: '#0D0D0D' }}
             />
             {allMonths.map((m, mi) =>
               Array.from({ length: m.days }, (_, d) => {
@@ -261,7 +269,7 @@ function CalendarGrid({
                 >
                   <div
                     className="sticky left-0 z-20 flex items-center gap-2 px-3 border-r border-[#222222]"
-                    style={{ width: ROOM_COL_WIDTH, minWidth: ROOM_COL_WIDTH, backgroundColor: '#0F0F0F' }}
+                    style={{ width: 'var(--room-col)', minWidth: 'var(--room-col)', backgroundColor: '#0F0F0F' }}
                   >
                     <div className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: accent }} />
                     <span className="text-[11px] font-bold tracking-widest uppercase" style={{ color: accent }}>
@@ -298,22 +306,25 @@ function CalendarGrid({
                   return (
                     <div
                       key={room.id}
-                      className="flex group transition-colors"
-                      style={{ height: ROW_HEIGHT, backgroundColor: isEven ? '#0C0C0C' : '#0A0A0A' }}
+                      className="group flex h-12 transition-colors lg:h-[34px]"
+                      style={{ backgroundColor: isEven ? '#0C0C0C' : '#0A0A0A' }}
                       onMouseEnter={(e) => { (e.currentTarget as HTMLDivElement).style.backgroundColor = '#161616'; }}
                       onMouseLeave={(e) => { (e.currentTarget as HTMLDivElement).style.backgroundColor = isEven ? '#0C0C0C' : '#0A0A0A'; }}
                     >
                       {/* Room label */}
                       <div
-                        className="sticky left-0 z-10 flex items-center gap-1.5 px-3 border-r border-[#222222] overflow-hidden"
+                        className="sticky left-0 z-20 flex flex-col items-start justify-center gap-0.5 px-2 sm:flex-row sm:items-center sm:justify-start sm:gap-1.5 sm:px-3 border-r border-[#222222] overflow-hidden"
                         style={{
-                          width: ROOM_COL_WIDTH,
-                          minWidth: ROOM_COL_WIDTH,
+                          width: 'var(--room-col)',
+                          minWidth: 'var(--room-col)',
                           backgroundColor: 'inherit',
                           borderLeft: `2px solid ${CURRENT_BAR.from}44`,
                         }}
                       >
                         <span className="text-[14px] font-semibold text-gray-200 whitespace-nowrap">{room.id}호</span>
+                        {room.status === 'occupied' && room.resident && (
+                          <span className="max-w-full truncate text-[10px] text-gray-400 sm:hidden">{room.resident}</span>
+                        )}
                         {room.status === 'vacant' && (
                           <span className="text-[10px] font-semibold px-1 py-0.5 rounded bg-[#1A1A1A] text-gray-400 whitespace-nowrap shrink-0">공실</span>
                         )}
@@ -324,7 +335,7 @@ function CalendarGrid({
 
                       {/* Timeline area */}
                       <div
-                        className="relative flex-none"
+                        className="relative isolate flex-none"
                         style={{
                           width: totalWidth,
                           // 일 단위에서만 하루 격자, 그 외엔 격자 없음
@@ -370,28 +381,30 @@ function CalendarGrid({
                           const c = PAST_BAR;
                           const hasDetail = !!pt.contractId;
                           return (
-                            <div
+                            <button
+                              type="button"
                               key={`past-${pti}`}
-                              onClick={hasDetail ? (e) => { e.stopPropagation(); onSelectPastTenant(pt.contractId!); } : undefined}
+                              disabled={!hasDetail}
+                              onClick={hasDetail ? (e) => { e.stopPropagation(); onSelectContract(pt.contractId!); } : undefined}
                               className={`absolute flex items-center overflow-hidden z-10 select-none ${hasDetail ? 'cursor-pointer' : 'cursor-default'}`}
                               style={{
                                 top: 6, bottom: 6,
                                 left: ptBar.left + 2,
-                                width: ptBar.width - 4,
+                                width: Math.max(1, ptBar.width - 4),
                                 borderRadius: 6,
                                 background: `linear-gradient(90deg, ${c.from}44 0%, ${c.to}44 100%)`,
                                 border: `1px solid ${c.from}55`,
                               }}
                               title={`[과거] ${pt.name}${pt.birth_date ? ` (${new Date().getFullYear() - parseInt(pt.birth_date.slice(0, 4), 10)}세)` : ''} · ${pt.moveInDate} ~ ${pt.moveOutDate}${hasDetail ? ' · 클릭하여 상세 보기' : ''}`}
                             >
-                              <div className="absolute left-0 top-0 bottom-0 w-1 rounded-l-md" style={{ backgroundColor: c.dot, opacity: 0.3 }} />
-                              <div className="flex items-center gap-1.5 pl-3 pr-2 overflow-hidden">
-                                <div
+                              <span className="absolute left-0 top-0 bottom-0 w-1 rounded-l-md" style={{ backgroundColor: c.dot, opacity: 0.3 }} />
+                              <span className="flex items-center gap-1.5 pl-3 pr-2 overflow-hidden">
+                                <span
                                   className="shrink-0 w-4 h-4 rounded-full flex items-center justify-center text-[9px] font-bold"
                                   style={{ backgroundColor: `${c.dot}20`, color: c.dot, border: `1px solid ${c.dot}40` }}
                                 >
                                   {pt.name[0]}
-                                </div>
+                                </span>
                                 <span className="whitespace-nowrap text-[12px] font-semibold text-white opacity-60">{pt.name}</span>
                                 {ptRent && ptBar.width > 80 && (
                                   <span className="whitespace-nowrap text-[11px] text-white opacity-40">{ptRent}</span>
@@ -399,8 +412,8 @@ function CalendarGrid({
                                 {ptBar.width > 220 && (
                                   <span className="whitespace-nowrap text-[11px] text-white opacity-30">· {pt.moveInDate} ~ {pt.moveOutDate}</span>
                                 )}
-                              </div>
-                            </div>
+                              </span>
+                            </button>
                           );
                         })}
 
@@ -411,27 +424,30 @@ function CalendarGrid({
                           const ftRent = fmtRent(ft.monthlyRent ?? null);
                           const fc = FUTURE_BAR;
                           return (
-                            <div
+                            <button
+                              type="button"
                               key={`future-${fti}`}
-                              className="absolute flex items-center overflow-hidden z-10 cursor-default select-none"
+                              disabled={!ft.contractId}
+                              onClick={() => { if (ft.contractId) onSelectContract(ft.contractId); }}
+                              className="absolute flex items-center overflow-hidden z-10 cursor-pointer select-none"
                               style={{
                                 top: 6, bottom: 6,
                                 left: ftBar.left + 2,
-                                width: ftBar.width - 4,
+                                width: Math.max(1, ftBar.width - 4),
                                 borderRadius: 6,
                                 background: `linear-gradient(90deg, ${fc.from}55 0%, ${fc.to}55 100%)`,
                                 border: `1px dashed ${fc.from}88`,
                               }}
                               title={`[예정] ${ft.name}${ft.birth_date ? ` (${new Date().getFullYear() - parseInt(ft.birth_date.slice(0, 4), 10)}세)` : ''} · ${ft.moveInDate} ~ ${ft.moveOutDate}`}
                             >
-                              <div className="absolute left-0 top-0 bottom-0 w-1 rounded-l-md" style={{ backgroundColor: fc.dot, opacity: 0.5 }} />
-                              <div className="flex items-center gap-1.5 pl-3 pr-2 overflow-hidden">
-                                <div
+                              <span className="absolute left-0 top-0 bottom-0 w-1 rounded-l-md" style={{ backgroundColor: fc.dot, opacity: 0.5 }} />
+                              <span className="flex items-center gap-1.5 pl-3 pr-2 overflow-hidden">
+                                <span
                                   className="shrink-0 w-4 h-4 rounded-full flex items-center justify-center text-[9px] font-bold"
                                   style={{ backgroundColor: `${fc.dot}30`, color: fc.dot, border: `1px solid ${fc.dot}60` }}
                                 >
                                   {ft.name[0]}
-                                </div>
+                                </span>
                                 <span className="whitespace-nowrap text-[12px] font-semibold" style={{ color: fc.dot }}>{ft.name}</span>
                                 {ftRent && ftBar.width > 80 && (
                                   <span className="whitespace-nowrap text-[11px]" style={{ color: fc.dot, opacity: 0.7 }}>{ftRent}</span>
@@ -439,38 +455,39 @@ function CalendarGrid({
                                 {ftBar.width > 220 && (
                                   <span className="whitespace-nowrap text-[11px]" style={{ color: fc.dot, opacity: 0.5 }}>· {ft.moveInDate} ~ {ft.moveOutDate}</span>
                                 )}
-                              </div>
-                            </div>
+                              </span>
+                            </button>
                           );
                         })}
 
                         {/* 현재 입실 바 */}
                         {bar && room.status === 'occupied' && (
-                          <div
+                          <button
+                            type="button"
                             onClick={() => onSelectRoom(room)}
                             className="absolute flex items-center overflow-hidden z-20 cursor-pointer select-none"
                             style={{
                               top: 6,
                               bottom: 6,
                               left: bar.left + 2,
-                              width: bar.width - 4,
+                              width: Math.max(1, bar.width - 4),
                               borderRadius: 6,
                               background: `linear-gradient(90deg, ${CURRENT_BAR.from}bb 0%, ${CURRENT_BAR.to}bb 100%)`,
                               boxShadow: `0 1px 8px ${CURRENT_BAR.from}44`,
                             }}
                             title={`${room.resident}${room.birth_date ? ` (${new Date().getFullYear() - parseInt(room.birth_date.slice(0, 4), 10)}세)` : ''} · ${room.monthlyRent} · ${room.moveInDate} ~ ${room.moveOutDate}`}
                           >
-                            <div
+                            <span
                               className="absolute left-0 top-0 bottom-0 w-1 rounded-l-md"
                               style={{ backgroundColor: CURRENT_BAR.dot, opacity: 0.8 }}
                             />
-                            <div className="flex items-center gap-1.5 pl-3 pr-2 overflow-hidden">
-                              <div
+                            <span className="flex items-center gap-1.5 pl-3 pr-2 overflow-hidden">
+                              <span
                                 className="shrink-0 w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold"
                                 style={{ backgroundColor: `${CURRENT_BAR.dot}40`, color: CURRENT_BAR.dot, border: `1px solid ${CURRENT_BAR.dot}80` }}
                               >
                                 {room.resident?.[0]}
-                              </div>
+                              </span>
                               <span className="whitespace-nowrap text-[13px] font-bold tracking-tight text-white">
                                 {room.resident}
                               </span>
@@ -491,8 +508,8 @@ function CalendarGrid({
                                   · {room.moveInDate} ~ {room.moveOutDate}
                                 </span>
                               )}
-                            </div>
-                          </div>
+                            </span>
+                          </button>
                         )}
                       </div>
                     </div>
@@ -572,7 +589,7 @@ export default function CalendarPage() {
     return map;
   }, [allContracts]);
 
-  function handleSelectPastTenant(contractId: string) {
+  function handleSelectContract(contractId: string) {
     const contract = contractsById.get(contractId);
     if (contract) setDetailContract(contract);
   }
@@ -630,15 +647,16 @@ export default function CalendarPage() {
   }, [view]);
 
   return (
-    <main className="w-full space-y-5">
+    <main className="min-w-0 w-full space-y-4 sm:space-y-5">
       {/* 뷰 전환 + 단위/줌 컨트롤 */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-1 rounded-lg border border-[#2A2A2A] bg-[#0D0D0D] p-1">
+      <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-3">
+        <div role="group" aria-label="캘린더 보기" className="grid w-full grid-cols-2 gap-0.5 rounded-lg border border-[#2A2A2A] bg-[#0D0D0D] p-1 sm:flex sm:w-auto sm:gap-1">
           {([['trend', '입실 추이'], ['gantt', '입실 현황']] as const).map(([key, label]) => (
             <button
               key={key}
+              aria-pressed={view === key}
               onClick={() => setView(key)}
-              className={`rounded-md px-3.5 py-1.5 text-sm font-medium transition-colors ${
+              className={`min-h-11 whitespace-nowrap rounded-md px-2 sm:pointer-fine:min-h-0 sm:px-3.5 py-1.5 text-sm font-medium transition-colors ${
                 view === key ? 'bg-indigo-500/20 text-indigo-300' : 'text-gray-500 hover:text-gray-300'
               }`}
             >
@@ -647,48 +665,37 @@ export default function CalendarPage() {
           ))}
         </div>
 
-        {view === 'trend' ? (
-          <div className="flex items-center gap-1 rounded-lg border border-[#2A2A2A] bg-[#0D0D0D] p-1">
-            {([['day', '일'], ['week', '주'], ['month', '월'], ['year', '년']] as const).map(([key, label]) => (
-              <button
-                key={key}
-                onClick={() => setTrendUnit(key)}
-                className={`rounded-md px-3 py-1 text-xs font-medium transition-colors ${
-                  trendUnit === key ? 'bg-indigo-500/20 text-indigo-300' : 'text-gray-500 hover:text-gray-300'
-                }`}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-        ) : (
-          <div className="flex items-center gap-2">
-            <span className="hidden text-xs text-gray-500 sm:inline">휠로 확대·축소</span>
-            <div className="flex items-center gap-1 rounded-lg border border-[#2A2A2A] bg-[#0D0D0D] p-1">
-              {([['day', '일'], ['week', '주'], ['month', '월'], ['year', '년']] as const).map(([key, label]) => (
+        <div className="flex items-center gap-2">
+          {view === 'gantt' && (
+            <span className="hidden text-xs text-gray-500 [@media(hover:hover)_and_(pointer:fine)]:inline">휠로 확대·축소</span>
+          )}
+          <div role="group" aria-label={view === 'trend' ? '추이 단위' : '일정 단위'}
+            className="grid w-full grid-cols-4 gap-0.5 rounded-lg border border-[#2A2A2A] bg-[#0D0D0D] p-1 sm:flex sm:w-auto sm:gap-1">
+            {([['day', '일'], ['week', '주'], ['month', '월'], ['year', '년']] as const).map(([key, label]) => {
+              const active = (view === 'trend' ? trendUnit : ganttUnit) === key;
+              return (
                 <button
                   key={key}
-                  onClick={() => setDayWidth(UNIT_WIDTH[key])}
-                  className={`rounded-md px-3 py-1 text-xs font-medium transition-colors ${
-                    ganttUnit === key ? 'bg-indigo-500/20 text-indigo-300' : 'text-gray-500 hover:text-gray-300'
-                  }`}
+                  aria-pressed={active}
+                  onClick={() => view === 'trend' ? setTrendUnit(key) : setDayWidth(UNIT_WIDTH[key])}
+                  className={`min-h-11 rounded-md px-1 py-1 text-xs font-medium transition-colors sm:px-3 sm:pointer-fine:min-h-0 ${active ? 'bg-indigo-500/20 text-indigo-300' : 'text-gray-500 hover:text-gray-300'}`}
                 >
                   {label}
                 </button>
-              ))}
-            </div>
+              );
+            })}
           </div>
-        )}
+        </div>
       </div>
 
       {view === 'trend' && (
         <OccupancyTrendChart
+          key={trendUnit}
           contracts={allContracts}
           totalRooms={effectiveRooms.length}
           timelineStart={timelineStart}
           timelineEnd={timelineEnd}
           unit={trendUnit}
-          today={today}
         />
       )}
 
@@ -696,10 +703,11 @@ export default function CalendarPage() {
       {view === 'gantt' && (
       <div className="flex flex-wrap items-center gap-2">
         {/* 층 선택 */}
-        <div className="flex items-center gap-1 rounded-lg border border-[#2A2A2A] bg-[#0D0D0D] p-1">
+        <div role="group" aria-label="층 선택" className="grid w-full grid-cols-7 gap-0.5 rounded-lg border border-[#2A2A2A] bg-[#0D0D0D] p-1 sm:flex sm:w-auto sm:gap-1">
           <button
+            aria-pressed={floorFilter === 'all'}
             onClick={() => setFloorFilter('all')}
-            className={`rounded-md px-3 py-1 text-xs font-semibold transition-colors ${
+            className={`min-h-11 whitespace-nowrap rounded-md px-1 py-1 sm:pointer-fine:min-h-0 sm:px-3 text-xs font-semibold transition-colors ${
               floorFilter === 'all' ? 'bg-white text-black' : 'text-gray-500 hover:text-gray-300'
             }`}
           >
@@ -711,8 +719,9 @@ export default function CalendarPage() {
             return (
               <button
                 key={floor}
+                aria-pressed={active}
                 onClick={() => setFloorFilter(floor)}
-                className="rounded-md px-3 py-1 text-xs font-semibold transition-colors"
+                className="min-h-11 whitespace-nowrap rounded-md px-1 py-1 sm:pointer-fine:min-h-0 sm:px-3 text-xs font-semibold transition-colors"
                 style={{
                   backgroundColor: active ? `${accent}26` : 'transparent',
                   color: active ? accent : '#6b7280',
@@ -724,7 +733,7 @@ export default function CalendarPage() {
           })}
         </div>
 
-        <div className="w-px h-5 bg-[#2A2A2A]" />
+        <div className="hidden sm:block w-px h-5 bg-[#2A2A2A]" />
 
         {/* 범례 */}
         <div className="flex items-center gap-4 ml-1">
@@ -751,7 +760,7 @@ export default function CalendarPage() {
       {/* 타임라인 (간트) — 층별 섹션 */}
       {view === 'gantt' && (
         <div ref={ganttWrapRef} className="space-y-6">
-          {visibleFloors.map((floor, fi) => {
+          {visibleFloors.map((floor) => {
             const accent = FLOOR_ACCENTS[FLOORS.indexOf(floor)];
             return (
               <section key={floor} className="space-y-2">
@@ -765,7 +774,7 @@ export default function CalendarPage() {
                 <CalendarGrid
                   visibleFloors={[floor]}
                   onSelectRoom={setSelectedRoom}
-                  onSelectPastTenant={handleSelectPastTenant}
+                  onSelectContract={handleSelectContract}
                   effectiveRooms={effectiveRooms}
                   allMonths={allMonths}
                   yearGroups={yearGroups}

@@ -94,8 +94,8 @@ function fmtMeterUsage(inVal: number | undefined, outVal: number | undefined) {
 // ────────────── 공통 스타일 ──────────────
 
 const CARD = "rounded-xl border border-[#2A2A2A] bg-[#111] overflow-hidden";
-const SECTION_HEADER = "flex items-center justify-between px-6 py-4 border-b border-[#2A2A2A]";
-const INPUT = "w-full rounded-lg border border-[#2A2A2A] bg-[#1A1A1A] px-3 py-2 text-sm text-white outline-none transition-colors placeholder:text-gray-600 focus:border-indigo-500 [color-scheme:dark]";
+const SECTION_HEADER = "flex flex-wrap items-center justify-between gap-2 px-3 sm:px-6 py-4 border-b border-[#2A2A2A]";
+const INPUT = "min-w-0 w-full rounded-lg border border-[#2A2A2A] bg-[#1A1A1A] px-3 py-2 text-sm text-white outline-none transition-colors placeholder:text-gray-600 focus:border-indigo-500 [color-scheme:dark]";
 
 // ────────────── 메인 컴포넌트 ──────────────
 
@@ -700,12 +700,13 @@ export default function ResidentDetailPage() {
       {/* ── 헤더 ── */}
       <div className="flex items-center gap-4">
         <button
+          aria-label="입실자 목록으로"
           onClick={() => router.push("/residents")}
           className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#2A2A2A] bg-[#1A1A1A] text-gray-400 transition-colors hover:text-white"
         >
           <ArrowLeft className="h-4 w-4" />
         </button>
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex min-w-0 flex-wrap items-center gap-2.5 break-words">
           <h1 className="text-xl font-extrabold tracking-tight text-black-100">{id}호</h1>
           {(room.resident ?? activeContract?.name) && (
             <span className="text-xl font-extrabold tracking-tight text-black-100">· {room.resident ?? activeContract?.name}</span>
@@ -777,7 +778,7 @@ export default function ResidentDetailPage() {
 
             {editingInfo ? (
               /* ── 수정 폼 ── */
-              <div className="p-6 space-y-5">
+              <div className="space-y-5 p-3 sm:p-6">
                 {/* 인적 사항 */}
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                   <div>
@@ -1040,7 +1041,7 @@ export default function ResidentDetailPage() {
                 {/* 계량기 수치 */}
                 <div className="rounded-xl border border-[#2A2A2A] bg-[#0D0D0D] p-4">
                   <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-gray-500">계량기 수치</p>
-                  <div className="grid grid-cols-[52px_1fr_1fr_56px] items-end gap-2 sm:grid-cols-[72px_1fr_1fr_84px] sm:gap-3">
+                  <div className="grid grid-cols-[44px_minmax(0,1fr)_minmax(0,1fr)_44px] items-end gap-2 sm:grid-cols-[72px_1fr_1fr_84px] sm:gap-3">
                     <span className="pb-2 text-xs text-gray-500" />
                     <label className="pb-1 text-[11px] text-gray-500">입실 시</label>
                     <label className="pb-1 text-[11px] text-gray-500">퇴실 시</label>
@@ -1327,7 +1328,7 @@ export default function ResidentDetailPage() {
                 <div className="px-6 py-8 text-center text-sm text-gray-500">차감 이력이 없습니다.</div>
               ) : (
                 dbDeductions.map((d) => (
-                  <div key={d.id} className="flex items-center justify-between px-6 py-3.5">
+                  <div key={d.id} className="flex flex-wrap items-center justify-between gap-2 px-3 py-3.5 sm:px-6">
                     <div className="flex items-center gap-3">
                       <span className="font-mono text-xs text-gray-400">{fmtDate(d.date)}</span>
                       <span className={`rounded-md border px-2 py-0.5 text-xs font-medium ${REASON_COLOR[d.reason] ?? "border-gray-500/20 bg-gray-500/10 text-gray-400"}`}>
@@ -1427,7 +1428,7 @@ export default function ResidentDetailPage() {
             <div className="divide-y divide-[#1E1E1E]">
               {detail.rentPayments.map((p, i) => (
                 <div key={i}>
-                  <div className="flex items-center justify-between px-6 py-3.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-3.5 sm:px-6">
                     <div className="flex items-center gap-3">
                       <span
                         className={`shrink-0 rounded-full border px-2.5 py-1 text-xs font-semibold ${
@@ -2251,7 +2252,7 @@ function InfoField({
         {icon}
         <span className="text-xs">{label}</span>
       </div>
-      <p className={`text-base font-semibold ${valueColor}`}>{value || "없음"}</p>
+      <p className={`break-words text-base font-semibold ${valueColor}`}>{value || "없음"}</p>
     </div>
   );
 }

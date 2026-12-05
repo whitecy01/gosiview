@@ -228,6 +228,22 @@ function printOccupancy(rows: OccupancyRow[]) {
   win.print();
 }
 
+function PeriodNavigation({ label, unit, onPrev, onNext }: {
+  label: string;
+  unit: "달" | "해";
+  onPrev: () => void;
+  onNext: () => void;
+}) {
+  const buttonClass = "flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-gray-400 hover:bg-[#1A1A1A] hover:text-white sm:pointer-fine:h-8 sm:pointer-fine:w-8";
+  return (
+    <div role="group" aria-label="기간 이동" className="flex items-center justify-between gap-2 sm:justify-center">
+      <button aria-label={`이전 ${unit}`} onClick={onPrev} className={buttonClass}><ChevronLeft size={18} /></button>
+      <h2 className="whitespace-nowrap text-lg font-bold text-white">{label}</h2>
+      <button aria-label={`다음 ${unit}`} onClick={onNext} className={buttonClass}><ChevronRight size={18} /></button>
+    </div>
+  );
+}
+
 // ────────────── 날짜별 모달 ──────────────
 
 function DayModal({ date, items, onClose }: { date: string; items: CashItem[]; onClose: () => void }) {
@@ -236,28 +252,29 @@ function DayModal({ date, items, onClose }: { date: string; items: CashItem[]; o
   const totalTenant = items.reduce((s, i) => s + (i.rec.tenantAmount ?? 0), 0);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4" onClick={onClose}>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-2 sm:p-4" onClick={onClose}>
       <div
-        className="flex max-h-[85vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-[#2A2A2A] bg-[#111] shadow-2xl"
+        role="dialog" aria-modal="true" aria-labelledby="cash-day-title"
+        className="flex max-h-[calc(100dvh-1rem)] sm:max-h-[90dvh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-[#2A2A2A] bg-[#111] shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between border-b border-[#2A2A2A] px-6 py-4">
+        <div className="flex items-center justify-between gap-2 border-b border-[#2A2A2A] px-3 py-2 sm:px-6 sm:py-4">
           <div>
-            <h2 className="text-base font-semibold text-white">{label} 청구 종료</h2>
+            <h2 id="cash-day-title" className="text-base font-semibold text-white">{label} 청구 종료</h2>
             <p className="mt-0.5 text-xs text-gray-500">현금 승계 {items.length}건 · 임차인 부담 합계 {fmtMoney(totalTenant)}</p>
           </div>
-          <button onClick={onClose} className="rounded-lg p-1.5 text-gray-400 transition-colors hover:bg-[#1A1A1A] hover:text-white">
+          <button aria-label="청구 내역 닫기" onClick={onClose} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-gray-400 transition-colors hover:bg-[#1A1A1A] hover:text-white">
             <X size={16} />
           </button>
         </div>
 
-        <div className="flex-1 space-y-3 overflow-y-auto p-6">
+        <div className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain p-3 sm:p-6">
           {items.map((item) => (
-            <div key={item.id} className="rounded-xl border border-[#2A2A2A] bg-[#0D0D0D] p-4">
-              <div className="mb-2 flex items-center justify-between">
+            <div key={item.id} className="rounded-xl border border-[#2A2A2A] bg-[#0D0D0D] p-3 sm:p-4">
+              <div className="mb-2 flex flex-col gap-1 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
                 <div className="flex items-center gap-2">
-                  <span className="rounded-md bg-indigo-500/10 px-2 py-0.5 text-xs font-bold text-indigo-400">{item.roomId}호</span>
-                  <span className="text-sm text-white">{item.name}</span>
+                  <span className="shrink-0 rounded-md bg-indigo-500/10 px-2 py-0.5 text-xs font-bold text-indigo-400">{item.roomId}호</span>
+                  <span className="min-w-0 break-all text-sm text-white">{item.name}</span>
                 </div>
                 <span className="text-xs text-gray-500">
                   {item.rec.billingStart ?? "-"} ~ {item.rec.billingEnd ?? "-"}
@@ -271,14 +288,14 @@ function DayModal({ date, items, onClose }: { date: string; items: CashItem[]; o
                 ].map(({ label, value, color }) => (
                   <div key={label} className="px-2 py-2 text-center">
                     <p className="text-[10px] text-gray-500">{label}</p>
-                    <p className={`mt-0.5 text-xs font-bold ${color}`}>{fmtMoney(value)}</p>
+                    <p className={`mt-0.5 break-all text-xs font-bold ${color}`}>{fmtMoney(value)}</p>
                   </div>
                 ))}
               </div>
               <div className="mt-2 flex justify-end">
                 <button
                   onClick={() => printItems([item], `${item.roomId}호`)}
-                  className="flex items-center gap-1.5 rounded-lg border border-[#2A2A2A] bg-[#1A1A1A] px-2.5 py-1 text-[11px] text-gray-400 transition-colors hover:text-white"
+                  className="flex min-h-11 items-center gap-1.5 rounded-lg border sm:pointer-fine:min-h-0 border-[#2A2A2A] bg-[#1A1A1A] px-2.5 py-1 text-[11px] text-gray-400 transition-colors hover:text-white"
                 >
                   <Printer className="h-3 w-3" />개별 출력
                 </button>
@@ -287,7 +304,7 @@ function DayModal({ date, items, onClose }: { date: string; items: CashItem[]; o
           ))}
         </div>
 
-        <div className="border-t border-[#2A2A2A] px-6 py-4">
+        <div className="shrink-0 border-t border-[#2A2A2A] p-3 sm:px-6 sm:py-4">
           <button
             onClick={() => printItems(items, label)}
             className="flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-500 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-indigo-400"
@@ -421,28 +438,31 @@ export default function PrintPage() {
   }
 
   return (
-    <main className="w-full space-y-6">
+    <main className="min-w-0 w-full space-y-4 sm:space-y-6">
       {/* 탭 */}
-      <div className="flex items-center gap-1 rounded-lg border border-[#2A2A2A] bg-[#0D0D0D] p-1 w-fit">
+      <div role="group" aria-label="출력 양식" className="grid grid-cols-3 gap-1 rounded-lg border border-[#2A2A2A] bg-[#0D0D0D] p-1 sm:w-fit">
         <button
+          aria-pressed={tab === "cash"}
           onClick={() => setTab("cash")}
-          className={`flex items-center gap-1.5 rounded-md px-4 py-1.5 text-xs font-medium transition-colors ${
+          className={`flex min-h-11 items-center justify-center gap-1 whitespace-nowrap rounded-md px-1 py-1.5 sm:gap-1.5 sm:px-4 sm:pointer-fine:min-h-0 text-xs font-medium transition-colors ${
             tab === "cash" ? "bg-amber-500/20 text-amber-300" : "text-gray-500 hover:text-gray-300"
           }`}
         >
           <Zap className="h-3.5 w-3.5" />현금 승계
         </button>
         <button
+          aria-pressed={tab === "maintenance"}
           onClick={() => setTab("maintenance")}
-          className={`flex items-center gap-1.5 rounded-md px-4 py-1.5 text-xs font-medium transition-colors ${
+          className={`flex min-h-11 items-center justify-center gap-1 whitespace-nowrap rounded-md px-1 py-1.5 sm:gap-1.5 sm:px-4 sm:pointer-fine:min-h-0 text-xs font-medium transition-colors ${
             tab === "maintenance" ? "bg-violet-500/20 text-violet-300" : "text-gray-500 hover:text-gray-300"
           }`}
         >
           <Wrench className="h-3.5 w-3.5" />유지보수
         </button>
         <button
+          aria-pressed={tab === "occupancy"}
           onClick={() => setTab("occupancy")}
-          className={`flex items-center gap-1.5 rounded-md px-4 py-1.5 text-xs font-medium transition-colors ${
+          className={`flex min-h-11 items-center justify-center gap-1 whitespace-nowrap rounded-md px-1 py-1.5 sm:gap-1.5 sm:px-4 sm:pointer-fine:min-h-0 text-xs font-medium transition-colors ${
             tab === "occupancy" ? "bg-indigo-500/20 text-indigo-300" : "text-gray-500 hover:text-gray-300"
           }`}
         >
@@ -451,35 +471,27 @@ export default function PrintPage() {
       </div>
 
       {tab === "cash" && (
-      <div className="rounded-2xl border border-[#2A2A2A] bg-[#111] p-6 shadow-sm">
+      <div className="rounded-2xl border border-[#2A2A2A] @container bg-[#111] p-3 shadow-sm sm:p-6">
         {/* 헤더 */}
-        <div className="mb-6 flex items-center justify-between">
+        <div className="mb-4 flex flex-col gap-3 @3xl:mb-6 @3xl:flex-row @3xl:flex-wrap @3xl:items-center @3xl:justify-between">
           <div className="flex items-center gap-2">
             <Zap className="h-4 w-4 text-amber-400" />
             <div>
               <h2 className="text-sm font-semibold text-white">현금 승계 출력</h2>
-              <p className="text-xs text-gray-500">청구 종료일 기준 · 날짜를 클릭하면 해당 일자 건을 한 번에 출력합니다</p>
+              <p className="text-xs text-gray-500">청구 종료일을 선택하면 호실별 내역을 확인하고 출력할 수 있습니다.</p>
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex flex-col gap-2 @xl:flex-row @xl:items-center @xl:justify-between">
             <button
               onClick={() => printItems(monthItems, `${year}년 ${month}월`)}
               disabled={monthItems.length === 0}
-              className="flex items-center gap-1.5 rounded-lg border border-[#2A2A2A] bg-[#0D0D0D] px-3 py-1.5 text-xs font-medium text-gray-400 transition-colors hover:bg-[#1A1A1A] hover:text-white disabled:opacity-40"
+              className="flex min-h-11 items-center justify-center gap-1.5 rounded-lg border sm:pointer-fine:min-h-0 border-[#2A2A2A] bg-[#0D0D0D] px-3 py-1.5 text-xs font-medium text-gray-400 transition-colors hover:bg-[#1A1A1A] hover:text-white disabled:opacity-40"
             >
               <Printer size={13} />
               이번 달 전체 출력 ({monthItems.length})
             </button>
-            <div className="flex items-center gap-3">
-              <button onClick={prevMonth} className="flex h-8 w-8 items-center justify-center rounded-lg text-gray-400 transition-colors hover:bg-[#1A1A1A] hover:text-white">
-                <ChevronLeft size={18} />
-              </button>
-              <h2 className="text-lg font-bold text-white">{year}년 {month}월</h2>
-              <button onClick={nextMonth} className="flex h-8 w-8 items-center justify-center rounded-lg text-gray-400 transition-colors hover:bg-[#1A1A1A] hover:text-white">
-                <ChevronRight size={18} />
-              </button>
-            </div>
+            <PeriodNavigation label={`${year}년 ${month}월`} unit="달" onPrev={prevMonth} onNext={nextMonth} />
           </div>
         </div>
 
@@ -494,7 +506,7 @@ export default function PrintPage() {
         </div>
 
         {/* 날짜 셀 */}
-        <div className="grid grid-cols-7 gap-1">
+        <div className="grid grid-cols-7 gap-0.5 @2xl:gap-1">
           {cells.map((day, idx) => {
             if (!day) return <div key={idx} />;
             const dateKey = toDateKey(year, month, day);
@@ -506,27 +518,32 @@ export default function PrintPage() {
             return (
               <button
                 key={idx}
+                aria-label={`${month}월 ${day}일, 현금 승계 ${dayItems.length}건`}
+                aria-current={isToday ? "date" : undefined}
                 onClick={() => dayItems.length > 0 && setSelectedDate(dateKey)}
                 disabled={dayItems.length === 0}
-                className={`flex min-h-[120px] flex-col rounded-xl border border-[#1E1E1E] p-2 text-left transition-colors ${
+                className={`flex min-h-14 min-w-0 flex-col items-center gap-1 rounded-lg border border-[#1E1E1E] px-0.5 py-2 @2xl:min-h-[120px] @2xl:items-stretch @2xl:rounded-xl @2xl:px-2 text-left transition-colors ${
                   dayItems.length > 0 ? "hover:border-indigo-500/40 hover:bg-[#161616]" : "cursor-default opacity-60"
                 }`}
                 style={{ backgroundColor: isToday ? "#1a1a2e" : undefined, borderColor: isToday ? "#4f46e5" : undefined }}
               >
-                <span className="mb-1.5 text-sm font-semibold leading-none"
+                <span className="@2xl:mb-1 text-sm font-semibold leading-none"
                   style={{ color: isToday ? "#818cf8" : isSun ? "#f87171" : isSat ? "#60a5fa" : "#d1d5db" }}>
                   {day}
                 </span>
-                <div className="flex flex-1 flex-col gap-1">
+                {dayItems.length > 0 && (
+                  <span className="max-w-full rounded bg-amber-500/15 px-0.5 text-[11px] font-semibold text-amber-300 @2xl:hidden">{dayItems.length}건</span>
+                )}
+                <span className="hidden min-w-0 flex-1 flex-col gap-1 @2xl:flex">
                   {dayItems.slice(0, 3).map((item) => (
-                    <div key={item.id} className="truncate rounded border border-amber-500/20 bg-amber-500/15 px-1.5 py-1 text-xs leading-tight text-amber-300">
+                    <span key={item.id} className="truncate rounded border border-amber-500/20 bg-amber-500/15 px-1.5 py-1 text-xs leading-tight text-amber-300">
                       {item.roomId}호 {item.name}
-                    </div>
+                    </span>
                   ))}
                   {dayItems.length > 3 && (
                     <span className="px-1 text-[11px] text-gray-500">+{dayItems.length - 3}건 더</span>
                   )}
-                </div>
+                </span>
               </button>
             );
           })}
@@ -535,9 +552,9 @@ export default function PrintPage() {
       )}
 
       {tab === "maintenance" && (
-        <div className="rounded-2xl border border-[#2A2A2A] bg-[#111] p-6 shadow-sm">
+        <div className="rounded-2xl border border-[#2A2A2A] @container bg-[#111] p-3 shadow-sm sm:p-6">
           {/* 헤더 */}
-          <div className="mb-6 flex items-center justify-between">
+          <div className="mb-4 flex flex-col gap-3 @3xl:mb-6 @3xl:flex-row @3xl:flex-wrap @3xl:items-center @3xl:justify-between">
             <div className="flex items-center gap-2">
               <Wrench className="h-4 w-4 text-violet-400" />
               <div>
@@ -546,14 +563,15 @@ export default function PrintPage() {
               </div>
             </div>
 
-            <div className="flex items-center gap-3">
+            <div className="grid grid-cols-[1fr_auto] items-center gap-2 @xl:flex @xl:flex-wrap">
               {/* 월/연 토글 */}
               <div className="flex items-center gap-1 rounded-lg border border-[#2A2A2A] bg-[#0D0D0D] p-1">
                 {([["month", "월별"], ["year", "연별"]] as const).map(([key, label]) => (
                   <button
+                    aria-pressed={maintScope === key}
                     key={key}
                     onClick={() => setMaintScope(key)}
-                    className={`rounded-md px-3 py-1 text-xs font-medium transition-colors ${
+                    className={`min-h-11 flex-1 whitespace-nowrap rounded-md px-2 py-1 text-xs sm:px-3 sm:pointer-fine:min-h-0 font-medium transition-colors ${
                       maintScope === key ? "bg-violet-500/20 text-violet-300" : "text-gray-500 hover:text-gray-300"
                     }`}
                   >
@@ -565,27 +583,19 @@ export default function PrintPage() {
               <button
                 onClick={() => printMaintenance(maintInPeriod, periodLabel, maintLabel)}
                 disabled={maintInPeriod.length === 0}
-                className="flex items-center gap-1.5 rounded-lg border border-[#2A2A2A] bg-[#0D0D0D] px-3 py-1.5 text-xs font-medium text-gray-400 transition-colors hover:bg-[#1A1A1A] hover:text-white disabled:opacity-40"
+                className="flex min-h-11 items-center justify-center gap-1.5 rounded-lg border sm:pointer-fine:min-h-0 border-[#2A2A2A] bg-[#0D0D0D] px-3 py-1.5 text-xs font-medium text-gray-400 transition-colors hover:bg-[#1A1A1A] hover:text-white disabled:opacity-40"
               >
                 <Printer size={13} />
                 PDF 출력 ({maintInPeriod.length})
               </button>
 
-              {/* 기간 이동 */}
-              <div className="flex items-center gap-3">
-                <button
-                  onClick={() => (maintScope === "month" ? prevMonth() : setYear((y) => y - 1))}
-                  className="flex h-8 w-8 items-center justify-center rounded-lg text-gray-400 transition-colors hover:bg-[#1A1A1A] hover:text-white"
-                >
-                  <ChevronLeft size={18} />
-                </button>
-                <h2 className="text-lg font-bold text-white">{periodLabel}</h2>
-                <button
-                  onClick={() => (maintScope === "month" ? nextMonth() : setYear((y) => y + 1))}
-                  className="flex h-8 w-8 items-center justify-center rounded-lg text-gray-400 transition-colors hover:bg-[#1A1A1A] hover:text-white"
-                >
-                  <ChevronRight size={18} />
-                </button>
+              <div className="col-span-2">
+                <PeriodNavigation
+                  label={periodLabel}
+                  unit={maintScope === "month" ? "달" : "해"}
+                  onPrev={maintScope === "month" ? prevMonth : () => setYear((y) => y - 1)}
+                  onNext={maintScope === "month" ? nextMonth : () => setYear((y) => y + 1)}
+                />
               </div>
             </div>
           </div>
@@ -595,29 +605,29 @@ export default function PrintPage() {
             <p className="py-16 text-center text-sm text-gray-500">해당 기간에 유지보수 내역이 없습니다.</p>
           ) : (
             <div className="overflow-hidden rounded-xl border border-[#2A2A2A]">
-              <table className="w-full text-sm">
-                <thead>
+              <table aria-label="유지보수 내역" className="block w-full text-sm @2xl:table">
+                <thead className="hidden @2xl:table-header-group">
                   <tr className="border-b border-[#2A2A2A] bg-[#0D0D0D] text-xs text-gray-400">
-                    <th className="px-4 py-2.5 text-left font-medium">날짜</th>
-                    <th className="px-4 py-2.5 text-left font-medium">대상</th>
-                    <th className="px-4 py-2.5 text-left font-medium">항목</th>
-                    <th className="px-4 py-2.5 text-right font-medium">금액</th>
+                    <th className="@2xl:px-4 @2xl:py-2.5 text-left font-medium">날짜</th>
+                    <th className="@2xl:px-4 @2xl:py-2.5 text-left font-medium">대상</th>
+                    <th className="@2xl:px-4 @2xl:py-2.5 text-left font-medium">항목</th>
+                    <th className="@2xl:px-4 @2xl:py-2.5 text-right font-medium">금액</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#1E1E1E]">
+                <tbody className="block @2xl:table-row-group divide-y divide-[#1E1E1E]">
                   {maintInPeriod.map((r) => (
-                    <tr key={r.id} className="text-gray-200">
-                      <td className="px-4 py-2.5 text-gray-400">{r.date}</td>
-                      <td className="px-4 py-2.5">
+                    <tr key={r.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-2 gap-y-1 p-3 text-gray-200 @2xl:table-row @2xl:p-0">
+                      <td className="col-start-1 row-start-2 text-xs text-gray-400 @2xl:px-4 @2xl:py-2.5 @2xl:text-sm">{r.date}</td>
+                      <td className="col-start-1 row-start-1 break-words @2xl:px-4 @2xl:py-2.5">
                         <span className="font-semibold text-violet-300">{maintLabel(r)}</span>
                       </td>
-                      <td className="px-4 py-2.5">{r.details.join(", ")}</td>
-                      <td className="px-4 py-2.5 text-right font-medium">₩{r.amount.toLocaleString("ko-KR")}</td>
+                      <td className="col-span-2 row-start-3 break-words @2xl:px-4 @2xl:py-2.5">{r.details.join(", ")}</td>
+                      <td className="col-start-2 row-start-1 text-right font-medium @2xl:px-4 @2xl:py-2.5">₩{r.amount.toLocaleString("ko-KR")}</td>
                     </tr>
                   ))}
-                  <tr className="border-t border-[#2A2A2A] bg-[#0D0D0D] font-semibold text-white">
-                    <td className="px-4 py-2.5" colSpan={3}>합계 ({maintInPeriod.length}건)</td>
-                    <td className="px-4 py-2.5 text-right text-violet-300">₩{maintTotal.toLocaleString("ko-KR")}</td>
+                  <tr className="flex items-center justify-between gap-2 p-3 @2xl:table-row @2xl:p-0 border-t border-[#2A2A2A] bg-[#0D0D0D] font-semibold text-white">
+                    <td className="@2xl:px-4 @2xl:py-2.5" colSpan={3}>합계 ({maintInPeriod.length}건)</td>
+                    <td className="@2xl:px-4 @2xl:py-2.5 text-right text-violet-300">₩{maintTotal.toLocaleString("ko-KR")}</td>
                   </tr>
                 </tbody>
               </table>
@@ -627,9 +637,9 @@ export default function PrintPage() {
       )}
 
       {tab === "occupancy" && (
-        <div className="rounded-2xl border border-[#2A2A2A] bg-[#111] p-6 shadow-sm">
+        <div className="rounded-2xl border border-[#2A2A2A] @container bg-[#111] p-3 shadow-sm sm:p-6">
           {/* 헤더 */}
-          <div className="mb-5 flex items-center justify-between">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2">
               <Users className="h-4 w-4 text-indigo-400" />
               <div>
@@ -641,7 +651,7 @@ export default function PrintPage() {
             </div>
             <button
               onClick={() => printOccupancy(occupancyRows)}
-              className="flex items-center gap-1.5 rounded-lg border border-[#2A2A2A] bg-[#0D0D0D] px-3 py-1.5 text-xs font-medium text-gray-400 transition-colors hover:bg-[#1A1A1A] hover:text-white"
+              className="flex min-h-11 items-center justify-center gap-1.5 rounded-lg border sm:pointer-fine:min-h-0 border-[#2A2A2A] bg-[#0D0D0D] px-3 py-1.5 text-xs font-medium text-gray-400 transition-colors hover:bg-[#1A1A1A] hover:text-white"
             >
               <Printer size={13} />PDF 출력 (한 장)
             </button>
@@ -649,8 +659,8 @@ export default function PrintPage() {
 
           {/* 미리보기 표 */}
           <div className="overflow-hidden rounded-xl border border-[#2A2A2A]">
-            <table className="w-full text-sm">
-              <thead>
+            <table aria-label="입실 현황표" className="block w-full text-sm @3xl:table">
+              <thead className="hidden @3xl:table-header-group">
                 <tr className="border-b border-[#2A2A2A] bg-[#0D0D0D] text-xs text-gray-400">
                   <th className="px-3 py-2 text-left font-medium">호실</th>
                   <th className="px-3 py-2 text-left font-medium">이름</th>
@@ -661,12 +671,12 @@ export default function PrintPage() {
                   <th className="px-3 py-2 text-center font-medium">납부일</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#1E1E1E]">
+              <tbody className="block @3xl:table-row-group divide-y divide-[#1E1E1E]">
                 {occupancyRows.map((r) => (
-                  <tr key={r.roomId} className={r.status === "vacant" ? "text-gray-600" : "text-gray-200"}>
-                    <td className="px-3 py-1.5 font-semibold text-indigo-300">{r.roomId}</td>
-                    <td className="px-3 py-1.5">{r.name}</td>
-                    <td className="px-3 py-1.5 text-center">
+                  <tr key={r.roomId} className={`grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-2 gap-y-1.5 p-3 @3xl:table-row @3xl:p-0 ${r.status === "vacant" ? "text-gray-600" : "text-gray-200"}`}>
+                    <td className="@3xl:px-3 @3xl:py-1.5 col-start-1 row-start-1 font-semibold text-indigo-300">{r.roomId}<span className="@3xl:hidden">호</span></td>
+                    <td className="col-span-2 row-start-2 break-words @3xl:px-3 @3xl:py-1.5">{r.name}</td>
+                    <td className="@3xl:px-3 @3xl:py-1.5 col-start-2 row-start-1 text-right @3xl:text-center">
                       <span className={`rounded-full border px-2 py-0.5 text-[11px] font-medium ${
                         r.status === "occupied" ? "border-indigo-500/30 bg-indigo-500/10 text-indigo-300"
                         : r.status === "vacant" ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-300"
@@ -675,10 +685,10 @@ export default function PrintPage() {
                         {STATUS_LABEL[r.status]}
                       </span>
                     </td>
-                    <td className="px-3 py-1.5">{r.moveIn}</td>
-                    <td className="px-3 py-1.5">{r.moveOut}</td>
-                    <td className="px-3 py-1.5 text-right">{r.rent}</td>
-                    <td className="px-3 py-1.5 text-center">{r.dueDay}</td>
+                    <td className="text-xs @3xl:px-3 @3xl:py-1.5 @3xl:text-sm"><span className="mr-1 text-gray-400 @3xl:hidden">입실일</span>{r.moveIn}</td>
+                    <td className="text-xs @3xl:px-3 @3xl:py-1.5 @3xl:text-sm"><span className="mr-1 text-gray-400 @3xl:hidden">만료일</span>{r.moveOut}</td>
+                    <td className="text-xs @3xl:px-3 @3xl:py-1.5 @3xl:text-sm @3xl:text-right"><span className="mr-1 text-gray-400 @3xl:hidden">월세</span>{r.rent}</td>
+                    <td className="text-xs @3xl:px-3 @3xl:py-1.5 @3xl:text-sm @3xl:text-center"><span className="mr-1 text-gray-400 @3xl:hidden">납부일</span>{r.dueDay}</td>
                   </tr>
                 ))}
               </tbody>

@@ -30,7 +30,7 @@ function OptionSection({ title, items, onChange }: { title: string; items: strin
   const [editIdx, setEditIdx] = useState<number | null>(null);
   const [editVal, setEditVal] = useState("");
   const [newVal, setNewVal] = useState("");
-  const inputCls = "flex-1 rounded-lg border border-[#2A2A2A] bg-[#1A1A1A] px-3 py-2 text-sm text-white outline-none placeholder:text-gray-600 focus:border-indigo-500";
+  const inputCls = "min-w-0 flex-1 rounded-lg border border-[#2A2A2A] bg-[#1A1A1A] px-3 py-2 text-sm text-white outline-none placeholder:text-gray-600 focus:border-indigo-500";
 
   function saveEdit() {
     if (editIdx === null || !editVal.trim()) return;
@@ -56,13 +56,13 @@ function OptionSection({ title, items, onChange }: { title: string; items: strin
               <>
                 <input autoFocus value={editVal} onChange={(e) => setEditVal(e.target.value)}
                   onKeyDown={(e) => { if (e.key === 'Enter') saveEdit(); if (e.key === 'Escape') setEditIdx(null); }}
-                  className="flex-1 bg-transparent text-sm text-white outline-none" />
+                  className="min-w-0 flex-1 bg-transparent text-sm text-white outline-none" />
                 <button onClick={saveEdit} className="text-xs text-indigo-400 hover:text-indigo-300 shrink-0">저장</button>
                 <button onClick={() => setEditIdx(null)} className="text-gray-600 hover:text-gray-400 shrink-0"><X className="h-3 w-3" /></button>
               </>
             ) : (
               <>
-                <span className="flex-1 text-sm text-gray-300">{item}</span>
+                <span className="min-w-0 flex-1 break-words text-sm text-gray-300">{item}</span>
                 <button onClick={() => { setEditIdx(i); setEditVal(item); }} className="text-gray-600 hover:text-gray-400 shrink-0"><Pencil className="h-3 w-3" /></button>
                 <button onClick={() => onChange(items.filter((_, idx) => idx !== i))} className="text-gray-600 hover:text-rose-400 shrink-0"><Trash2 className="h-3 w-3" /></button>
               </>

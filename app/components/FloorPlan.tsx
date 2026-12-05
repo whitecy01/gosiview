@@ -63,12 +63,12 @@ export default function FloorPlan() {
       {/* Floor Plan Area */}
       <div className="flex flex-col overflow-hidden rounded-xl border border-[#2A2A2A] bg-[#111] p-3 shadow-sm sm:p-6">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3 sm:mb-6">
-          <div className="flex items-center gap-3">
-            <h2 className="text-lg font-semibold text-white">{currentFloor}층 도면</h2>
+          <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:gap-3">
+            <h2 className="w-full text-lg font-semibold text-white sm:w-auto">{currentFloor}층 도면</h2>
             {currentRealPlan && (
               <button
                 onClick={() => setIsRealPlanOpen(true)}
-                className="rounded-md border border-[#3A3A3A] bg-[#1A1A1A] px-3 py-1.5 text-sm text-gray-200 transition-colors hover:border-indigo-500/50 hover:bg-[#222]"
+                className="inline-flex min-h-11 items-center rounded-md border border-[#3A3A3A] bg-[#1A1A1A] px-3 py-1.5 text-sm text-gray-200 transition-colors hover:border-indigo-500/50 hover:bg-[#222] sm:min-h-0"
               >
                 실제 도면 보기
               </button>
@@ -76,28 +76,29 @@ export default function FloorPlan() {
             <a
               href={FLOOR_PLAN_PDF_SRC}
               download
-              className="rounded-md border border-[#3A3A3A] bg-[#1A1A1A] px-3 py-1.5 text-sm text-gray-200 transition-colors hover:border-indigo-500/50 hover:bg-[#222]"
+              className="inline-flex min-h-11 items-center rounded-md border border-[#3A3A3A] bg-[#1A1A1A] px-3 py-1.5 text-sm text-gray-200 transition-colors hover:border-indigo-500/50 hover:bg-[#222] sm:min-h-0"
             >
               도면 전체 PDF 다운로드
             </a>
           </div>
 
           {/* Floor Selector */}
-          <div className="flex bg-[#1A1A1A] rounded-lg p-1 border border-[#2A2A2A]">
+          <div role="group" aria-label="층 선택" className="grid w-full grid-cols-6 rounded-lg border border-[#2A2A2A] bg-[#1A1A1A] p-1 sm:w-auto">
             {[1, 2, 3, 4, 5, 6].map((floor) => (
               <button
                 key={floor}
+                aria-pressed={currentFloor === floor}
                 onClick={() => {
                   setCurrentFloor(floor as FloorNumber);
                   setSelectedRoom(null);
                 }}
-                className={`px-3 py-1 text-sm font-medium rounded-md transition-colors ${
+                className={`min-h-11 whitespace-nowrap px-1 py-1 sm:min-h-0 sm:px-3 text-sm font-medium rounded-md transition-colors ${
                   currentFloor === floor
                     ? "bg-indigo-500 text-white shadow-sm"
                     : "text-gray-400 hover:text-white hover:bg-[#2A2A2A]"
                 }`}
               >
-                {floor}F
+                {floor}층
               </button>
             ))}
           </div>
@@ -105,10 +106,22 @@ export default function FloorPlan() {
 
         {/* 모바일에서는 도면 옆에 목록을 두면 도면이 눌리므로 아래로 쌓는다. */}
         <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:gap-6">
-          {/* 도면 — 폰에서는 좁아서 가로로 스크롤해서 본다 */}
-          <div className="-mx-2 flex min-w-0 flex-1 items-center justify-center overflow-x-auto px-2 lg:mx-0 lg:px-0">
-            <div className="w-full min-w-[520px] max-w-[1100px] lg:min-w-0">
-              {renderFloor()}
+          <div className="mx-auto w-full min-w-0 max-w-[1100px] lg:flex-1">
+            {renderFloor()}
+            {/* Legend */}
+            <div className="flex gap-4 mt-3 sm:mt-6 text-sm text-gray-400 justify-center">
+              <div className="flex items-center gap-2">
+                <div className="w-3 h-3 rounded-full bg-indigo-500/20 border border-indigo-500" />
+                <span>입실 중</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <div className="w-3 h-3 rounded-full bg-emerald-500/20 border border-emerald-500" />
+                <span>공실</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <div className="w-3 h-3 rounded-full bg-rose-500/20 border border-rose-500" />
+                <span>계약</span>
+              </div>
             </div>
           </div>
 
@@ -118,7 +131,7 @@ export default function FloorPlan() {
               <span className="text-xs font-semibold text-gray-300">{currentFloor}층 입실 현황</span>
               <span className="text-[10px] text-gray-600">{rooms.length}개</span>
             </div>
-            <ul className="max-h-[560px] divide-y divide-[#1A1A1A] overflow-y-auto">
+            <ul className="divide-y divide-[#1A1A1A] lg:max-h-[560px] lg:overflow-y-auto">
               {rooms.map((room) => {
                 const style = STATUS_STYLE[room.status] ?? STATUS_STYLE.vacant;
                 const isSelected = selectedRoom?.id === room.id;
@@ -126,16 +139,16 @@ export default function FloorPlan() {
                   <li key={room.id}>
                     <button
                       onClick={() => handleSelectRoom(room)}
-                      className={`flex w-full items-center gap-2.5 px-3 py-2.5 text-left transition-colors ${
+                      className={`flex min-h-12 w-full items-center gap-2.5 px-3 py-2.5 lg:min-h-0 text-left transition-colors ${
                         isSelected ? "bg-indigo-500/10" : "hover:bg-[#161616]"
                       }`}
                     >
                       <span className={`h-2 w-2 shrink-0 rounded-full ${style.dot}`} />
-                      <span className="w-10 shrink-0 text-xs font-bold text-indigo-400">{room.id}</span>
-                      <span className="min-w-0 flex-1 truncate text-xs text-gray-200">
+                      <span className="w-10 shrink-0 text-sm font-bold lg:text-xs text-indigo-400">{room.id}</span>
+                      <span className="min-w-0 flex-1 truncate text-sm text-gray-200 lg:text-xs">
                         {room.resident ?? <span className="text-gray-600">—</span>}
                       </span>
-                      <span className={`shrink-0 text-[10px] font-medium ${style.labelClass}`}>{style.label}</span>
+                      <span className={`shrink-0 text-xs font-medium lg:text-[10px] ${style.labelClass}`}>{style.label}</span>
                     </button>
                   </li>
                 );
@@ -144,21 +157,6 @@ export default function FloorPlan() {
           </aside>
         </div>
 
-        {/* Legend */}
-        <div className="flex gap-4 mt-6 text-sm text-gray-400 justify-center">
-          <div className="flex items-center gap-2">
-            <div className="w-3 h-3 rounded-full bg-indigo-500/20 border border-indigo-500" />
-            <span>입실 중</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <div className="w-3 h-3 rounded-full bg-emerald-500/20 border border-emerald-500" />
-            <span>공실</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <div className="w-3 h-3 rounded-full bg-rose-500/20 border border-rose-500" />
-            <span>계약</span>
-          </div>
-        </div>
       </div>
 
       {/* Slide-over Drawer */}
@@ -172,8 +170,9 @@ export default function FloorPlan() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4">
           <div className="relative w-full max-w-6xl rounded-2xl border border-[#2A2A2A] bg-[#111] p-4 shadow-2xl">
             <div className="mb-4 flex items-center justify-between">
-              <h3 className="text-lg font-semibold text-white">{currentFloor}층 실제 도면</h3>
+              <h3 className="w-full text-lg font-semibold text-white sm:w-auto">{currentFloor}층 실제 도면</h3>
               <button
+                aria-label="실제 도면 닫기"
                 onClick={() => setIsRealPlanOpen(false)}
                 className="rounded-md border border-[#2A2A2A] bg-[#1A1A1A] p-2 text-gray-300 transition-colors hover:bg-[#222] hover:text-white"
               >
