@@ -1,6 +1,7 @@
 'use client';
 
-import { useMemo, useState, useEffect } from 'react';
+import { useMemo, useState, useEffect, type CSSProperties } from 'react';
+import styles from './stats.module.css';
 import { X, ChevronLeft, ChevronRight } from 'lucide-react';
 import { type MaintenanceRecord } from '@/app/lib/mock-data';
 import { useEffectiveRooms } from '@/app/context/useEffectiveRooms';
@@ -10,10 +11,6 @@ import { fetchAllMaintenanceRecords, fetchAllRentPayments, fetchCommonSpaces, ty
 
 // ──────────── 헬퍼 ────────────
 
-function parsePrice(price: string | null): number {
-  if (!price) return 0;
-  return parseInt(price.replace(/[₩,\s]/g, ''), 10) || 0;
-}
 function fmtWon(n: number) {
   if (n >= 100_000_000) return `${(n / 100_000_000).toFixed(1)}억`;
   if (n >= 10_000) return `${Math.round(n / 10_000)}만`;
@@ -65,67 +62,68 @@ function MonthDetailModal({ months, initialIdx, onClose }: { months: MonthData[]
   ];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm" onClick={onClose}>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-2 sm:p-4" onClick={onClose}>
       <div
-        className="relative flex w-full max-w-2xl flex-col rounded-2xl border border-[#2A2A2A] bg-[#111] shadow-2xl max-h-[85vh]"
+        role="dialog" aria-modal="true" aria-labelledby="month-detail-title"
+        className="relative flex w-full max-w-2xl flex-col rounded-2xl border border-[#2A2A2A] bg-[#111] shadow-2xl max-h-[calc(100dvh-1rem)] overflow-hidden sm:max-h-[90dvh]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-[#2A2A2A] px-6 py-4 shrink-0">
-          <div className="flex items-center gap-3">
-            <h2 className="text-base font-semibold text-white">월별 납부 상세</h2>
-            <div className="flex gap-1">
-              {months.map((mo, i) => (
-                <button
-                  key={i}
-                  onClick={() => { setIdx(i); setFilter('전체'); }}
-                  className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition-colors ${
-                    i === idx ? 'bg-indigo-500 text-white' : 'text-gray-400 hover:bg-[#1A1A1A] hover:text-white'
-                  }`}
-                >
-                  {mo.label}
-                </button>
-              ))}
-            </div>
-          </div>
-          <button onClick={onClose} className="rounded-lg p-1.5 text-gray-400 hover:bg-[#1A1A1A] hover:text-white transition-colors">
+        <div className="flex shrink-0 items-center justify-between border-b border-[#2A2A2A] px-3 py-1.5 sm:px-6">
+          <h2 id="month-detail-title" className="font-semibold text-white">월별 납부 상세</h2>
+          <button aria-label="월별 납부 상세 닫기" onClick={onClose} className="grid size-11 place-items-center rounded-lg text-gray-400 hover:bg-[#1A1A1A] hover:text-white">
             <X size={16} />
           </button>
         </div>
+        <div className="min-h-0 overflow-y-auto overscroll-contain">
+          <div role="group" aria-label="상세 조회 월" className="grid grid-cols-6 gap-1 border-b border-[#2A2A2A] p-2 sm:px-6">
+            {months.map((mo, i) => (
+              <button
+                key={i}
+                aria-pressed={i === idx}
+                onClick={() => { setIdx(i); setFilter('전체'); }}
+                className={`min-h-11 whitespace-nowrap rounded-lg px-0.5 py-1 text-xs font-semibold transition-colors ${
+                  i === idx ? 'bg-indigo-500 text-white' : 'text-gray-400 hover:bg-[#1A1A1A] hover:text-white'
+                }`}
+              >
+                {mo.label}
+              </button>
+            ))}
+          </div>
 
-        {/* 요약 */}
-        <div className="grid grid-cols-3 border-b border-[#2A2A2A] shrink-0">
-          {[
-            { label: '납부 완료', count: paidCount,     color: '#22c55e' },
-            { label: '납부 예정', count: upcomingCount, color: '#f59e0b' },
-            { label: '미납',     count: overdueCount,  color: '#f43f5e' },
-          ].map(({ label, count, color }) => (
-            <div key={label} className="flex flex-col items-center py-4 gap-0.5">
-              <span className="text-2xl font-bold" style={{ color }}>{count}</span>
-              <span className="text-xs text-gray-500">{label}</span>
-            </div>
-          ))}
-        </div>
+          {/* 요약 */}
+          <div className="grid grid-cols-3 border-b border-[#2A2A2A] shrink-0">
+            {[
+              { label: '납부 완료', count: paidCount,     color: '#22c55e' },
+              { label: '납부 예정', count: upcomingCount, color: '#f59e0b' },
+              { label: '미납',     count: overdueCount,  color: '#f43f5e' },
+            ].map(({ label, count, color }) => (
+              <div key={label} className="flex flex-col items-center py-2 sm:py-4 gap-0.5">
+                <span className="text-2xl font-bold" style={{ color }}>{count}</span>
+                <span className="text-xs text-gray-500">{label}</span>
+              </div>
+            ))}
+          </div>
 
-        {/* 필터 탭 */}
-        <div className="flex gap-1.5 px-6 py-3 border-b border-[#2A2A2A] shrink-0">
-          {FILTERS.map((f) => (
-            <button
-              key={f.label}
-              onClick={() => setFilter(f.label)}
-              className={`rounded-lg border px-3 py-1 text-xs font-semibold transition-colors ${
-                filter === f.label ? f.activeStyle : `${f.style} hover:text-gray-300`
-              }`}
-            >
-              {f.label} {f.count}
-            </button>
-          ))}
-        </div>
+          {/* 필터 탭 */}
+          <div role="group" aria-label="납부 상태 필터" className="grid grid-cols-2 gap-1.5 px-3 py-2 sm:grid-cols-4 sm:px-6 border-b border-[#2A2A2A] shrink-0">
+            {FILTERS.map((f) => (
+              <button
+                key={f.label}
+                aria-pressed={filter === f.label}
+                onClick={() => setFilter(f.label)}
+                className={`min-h-11 rounded-lg border px-2 py-1 text-xs font-semibold transition-colors ${
+                  filter === f.label ? f.activeStyle : `${f.style} hover:text-gray-300`
+                }`}
+              >
+                {f.label} {f.count}
+              </button>
+            ))}
+          </div>
 
-        {/* 테이블 */}
-        <div className="flex-1 overflow-y-auto">
-          <table className="w-full text-sm">
-            <thead className="sticky top-0 bg-[#0E0E0E]">
+          {/* 테이블 */}
+          <table aria-label="호실별 월세" className="block w-full text-sm sm:table">
+            <thead className="sticky top-0 hidden bg-[#0E0E0E] sm:table-header-group">
               <tr className="text-xs text-gray-500 border-b border-[#2A2A2A]">
                 <th className="px-6 py-3 text-left font-medium">호실</th>
                 <th className="px-4 py-3 text-left font-medium">입실자</th>
@@ -134,19 +132,19 @@ function MonthDetailModal({ months, initialIdx, onClose }: { months: MonthData[]
                 <th className="px-6 py-3 text-right font-medium">납부 상태</th>
               </tr>
             </thead>
-            <tbody>
+            <tbody className="block sm:table-row-group">
               {filtered.length === 0 ? (
-                <tr>
-                  <td colSpan={5} className="py-10 text-center text-sm text-gray-500">해당 상태의 호실이 없습니다.</td>
+                <tr className="block sm:table-row">
+                  <td colSpan={5} className="block sm:table-cell py-10 text-center text-sm text-gray-500">해당 상태의 호실이 없습니다.</td>
                 </tr>
               ) : (
                 filtered.map((row, i) => (
-                  <tr key={row.id} className={`border-b border-[#1A1A1A] ${i % 2 === 0 ? 'bg-[#0C0C0C]' : 'bg-[#0A0A0A]'}`}>
-                    <td className="px-6 py-3 font-semibold text-white">{row.id}호</td>
-                    <td className="px-4 py-3 text-gray-300">{row.resident}</td>
-                    <td className="px-4 py-3 text-xs text-gray-400">{row.roomType}</td>
-                    <td className="px-4 py-3 text-right font-medium text-white">{fmtWonFull(row.rent)}</td>
-                    <td className="px-6 py-3 text-right">
+                  <tr key={`${row.id}-${i}`} className={`grid grid-cols-[minmax(0,1fr)_auto] gap-1 p-3 sm:table-row sm:p-0 border-b border-[#1A1A1A] ${i % 2 === 0 ? 'bg-[#0C0C0C]' : 'bg-[#0A0A0A]'}`}>
+                    <td className="col-start-1 row-start-1 sm:px-6 sm:py-3 font-semibold text-white">{row.id}호</td>
+                    <td className="col-start-1 row-start-2 break-words sm:px-4 sm:py-3 text-gray-300">{row.resident}</td>
+                    <td className="col-span-2 row-start-3 break-words sm:px-4 sm:py-3 text-xs text-gray-400">{row.roomType}</td>
+                    <td className="col-start-2 row-start-2 sm:px-4 sm:py-3 text-right font-medium text-white">{fmtWonFull(row.rent)}</td>
+                    <td className="col-start-2 row-start-1 sm:px-6 sm:py-3 text-right">
                       <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${STATUS_STYLE[row.status].badge}`}>
                         <span className="h-1.5 w-1.5 rounded-full shrink-0" style={{ backgroundColor: STATUS_STYLE[row.status].dot }} />
                         {row.status}
@@ -160,7 +158,7 @@ function MonthDetailModal({ months, initialIdx, onClose }: { months: MonthData[]
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-between border-t border-[#2A2A2A] px-6 py-4 shrink-0">
+        <div className="flex items-center flex-wrap justify-between gap-2 border-t border-[#2A2A2A] px-3 py-2 sm:px-6 sm:py-4 shrink-0">
           <span className="text-sm text-gray-400">총 {filtered.length}개 호실</span>
           <div className="flex items-center gap-2">
             <span className="text-sm text-gray-400">합계</span>
@@ -176,29 +174,22 @@ function MonthDetailModal({ months, initialIdx, onClose }: { months: MonthData[]
 
 function DonutChart({ segments }: { segments: { label: string; value: number; color: string }[] }) {
   const total = segments.reduce((s, seg) => s + seg.value, 0);
-  if (total === 0) return null;
-  const R = 60; const cx = 80; const cy = 80; const strokeWidth = 22;
-  let cumAngle = -Math.PI / 2;
-  const arcs = segments.map((seg) => {
-    const angle = (seg.value / total) * 2 * Math.PI;
-    const x1 = cx + R * Math.cos(cumAngle);
-    const y1 = cy + R * Math.sin(cumAngle);
-    cumAngle += angle;
-    const x2 = cx + R * Math.cos(cumAngle);
-    const y2 = cy + R * Math.sin(cumAngle);
-    return { ...seg, angle, x1, y1, x2, y2, largeArc: angle > Math.PI ? 1 : 0 };
-  });
+  if (total === 0) return <p className="py-8 text-center text-sm text-gray-400">해당 월의 납부 내역이 없습니다.</p>;
+  const cx = 80, cy = 80;
+  const percentages = segments.map(seg => seg.value / total * 100);
   return (
-    <div className="flex items-center justify-center gap-6">
-      <svg width={160} height={160}>
-        {arcs.map((arc, i) => (
-          <path key={i} d={`M ${arc.x1} ${arc.y1} A ${R} ${R} 0 ${arc.largeArc} 1 ${arc.x2} ${arc.y2}`}
-            fill="none" stroke={arc.color} strokeWidth={strokeWidth} strokeLinecap="butt" />
+    <div className="flex flex-col items-center justify-center gap-3 @sm:flex-row @sm:gap-6">
+      <svg viewBox="0 0 160 160" className="size-32 shrink-0 @sm:size-40" role="img" aria-label={`전체 ${total}건`}>
+        {segments.map((seg, i) => (
+          <circle key={seg.label} cx={cx} cy={cy} r={60} fill="none" stroke={seg.color} strokeWidth={22}
+            pathLength={100} strokeDasharray={`${percentages[i]} ${100 - percentages[i]}`}
+            strokeDashoffset={-percentages.slice(0, i).reduce((sum, percent) => sum + percent, 0)}
+            transform="rotate(-90 80 80)" />
         ))}
         <text x={cx} y={cy - 6} textAnchor="middle" fill="#fff" fontSize={20} fontWeight="bold">{total}</text>
         <text x={cx} y={cy + 12} textAnchor="middle" fill="#6b7280" fontSize={11}>전체</text>
       </svg>
-      <div className="flex flex-col gap-2">
+      <div className="flex w-full max-w-56 flex-col gap-2 @sm:w-auto">
         {segments.map((seg) => (
           <div key={seg.label} className="flex items-center gap-2">
             <div className="h-3 w-3 rounded-full shrink-0" style={{ backgroundColor: seg.color }} />
@@ -217,27 +208,39 @@ function DonutChart({ segments }: { segments: { label: string; value: number; co
 function BarChart({ data, height = 140, onBarClick }: {
   data: MonthData[];
   height?: number;
-  onBarClick: (idx: number) => void;
+  onBarClick?: (idx: number) => void;
 }) {
   const max = Math.max(...data.map(d => d.value), 1);
+  const Row = onBarClick ? 'button' : 'div';
   return (
-    <div className="flex items-end gap-2" style={{ height }}>
+    <div className={styles.chart} style={{ '--chart-height': `${height}px` } as CSSProperties}>
       {data.map((d, i) => (
-        <button
-          key={i}
-          onClick={() => onBarClick(i)}
-          className="flex flex-1 flex-col items-center gap-1 group"
+        <Row
+          key={d.month}
+          aria-label={onBarClick ? `${d.year}년 ${d.label} 예상 수입 상세` : undefined}
+          onClick={onBarClick ? () => onBarClick(i) : undefined}
+          className={`${styles.barRow} group`}
         >
-          <span className="text-[11px] font-semibold text-white group-hover:text-indigo-300 transition-colors">
-            {fmtWon(d.value)}
-          </span>
-          <div
-            className="w-full rounded-t-md transition-all group-hover:opacity-80"
-            style={{ height: `${(d.value / max) * (height - 28)}px`, backgroundColor: d.color, minHeight: 4 }}
-          />
-          <span className="text-[10px] text-gray-500 whitespace-nowrap">{d.label}</span>
-        </button>
+          <span className={`${styles.amount} text-xs font-semibold text-white`}>{fmtWon(d.value)}</span>
+          <span className={styles.bar} style={{
+            '--bar-width': `${100 * d.value / max}%`,
+            '--bar-height': `${(height - 32) * d.value / max}px`,
+            backgroundColor: d.color,
+          } as CSSProperties} />
+          <span className={`${styles.month} text-xs text-gray-400`}>{d.label}</span>
+        </Row>
       ))}
+    </div>
+  );
+}
+
+function YearNavigation({ year, setYear }: { year: number; setYear: (year: number) => void }) {
+  const control = 'grid size-11 place-items-center rounded-lg text-gray-400 hover:bg-[#1A1A1A] hover:text-white';
+  return (
+    <div className="flex items-center gap-1">
+      <button aria-label="이전 해" onClick={() => setYear(year - 1)} className={control}><ChevronLeft size={16} /></button>
+      <span className="whitespace-nowrap text-sm font-semibold text-white">{year}년</span>
+      <button aria-label="다음 해" onClick={() => setYear(year + 1)} className={control}><ChevronRight size={16} /></button>
     </div>
   );
 }
@@ -274,23 +277,15 @@ function MaintenanceTrend() {
   const total = monthly.reduce((s, d) => s + d.value, 0);
 
   return (
-    <div className="rounded-xl border border-[#2A2A2A] bg-[#111] p-6 shadow-sm">
-      <div className="mb-5 flex items-center justify-between">
+    <div className="@container min-w-0 rounded-xl border border-[#2A2A2A] bg-[#111] p-3 sm:p-6 shadow-sm">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 className="text-base font-semibold text-white">월별 유지보수 지출 추이</h2>
           <p className="mt-0.5 text-xs text-gray-500">{year}년 합계 <span className="font-semibold text-violet-300">₩{total.toLocaleString('ko-KR')}</span></p>
         </div>
-        <div className="flex items-center gap-1">
-          <button onClick={() => setYear((y) => y - 1)} className="flex h-7 w-7 items-center justify-center rounded-lg text-gray-400 hover:bg-[#1A1A1A] hover:text-white transition-colors">
-            <ChevronLeft size={15} />
-          </button>
-          <span className="w-16 text-center text-sm font-semibold text-white">{year}년</span>
-          <button onClick={() => setYear((y) => y + 1)} className="flex h-7 w-7 items-center justify-center rounded-lg text-gray-400 hover:bg-[#1A1A1A] hover:text-white transition-colors">
-            <ChevronRight size={15} />
-          </button>
-        </div>
+        <YearNavigation year={year} setYear={setYear} />
       </div>
-      <BarChart data={monthly} height={160} onBarClick={() => {}} />
+      <BarChart data={monthly} height={160} />
     </div>
   );
 }
@@ -353,28 +348,14 @@ function MaintenanceGrid() {
   const grandTotal = rows.reduce((s, row) => s + yearTotal(row.key), 0);
 
   return (
-    <div className="rounded-xl border border-[#2A2A2A] bg-[#111] shadow-sm overflow-hidden">
+    <div className="@container min-w-0 rounded-xl border border-[#2A2A2A] bg-[#111] shadow-sm overflow-hidden">
       {/* 헤더 */}
-      <div className="flex items-center justify-between border-b border-[#2A2A2A] px-6 py-4">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#2A2A2A] px-3 py-3 sm:px-6 sm:py-4">
         <div>
           <h2 className="text-base font-semibold text-white">연간 유지보수 현황</h2>
           <p className="mt-0.5 text-xs text-gray-500">방 · 공용 공간 유지보수 및 비품 교체 이력</p>
         </div>
-        <div className="flex items-center gap-1">
-          <button
-            onClick={() => setYear(y => y - 1)}
-            className="flex h-7 w-7 items-center justify-center rounded-lg text-gray-400 hover:bg-[#1A1A1A] hover:text-white transition-colors"
-          >
-            <ChevronLeft size={15} />
-          </button>
-          <span className="w-16 text-center text-sm font-semibold text-white">{year}년</span>
-          <button
-            onClick={() => setYear(y => y + 1)}
-            className="flex h-7 w-7 items-center justify-center rounded-lg text-gray-400 hover:bg-[#1A1A1A] hover:text-white transition-colors"
-          >
-            <ChevronRight size={15} />
-          </button>
-        </div>
+        <YearNavigation year={year} setYear={setYear} />
       </div>
 
       {rows.length === 0 ? (
@@ -383,8 +364,8 @@ function MaintenanceGrid() {
         </div>
       ) : (
         <div className="overflow-x-auto">
-          <table className="w-full text-sm" style={{ minWidth: 900 }}>
-            <thead>
+          <table aria-label="연간 유지보수 기록" className="block w-full text-sm @5xl:table @5xl:min-w-[900px]">
+            <thead className="hidden @5xl:table-header-group">
               <tr className="border-b border-[#2A2A2A] bg-[#0E0E0E]">
                 <th className="sticky left-0 z-10 bg-[#0E0E0E] w-16 px-4 py-3 text-left text-xs font-semibold text-gray-500">대상</th>
                 {MONTHS.map(m => (
@@ -393,25 +374,26 @@ function MaintenanceGrid() {
                 <th className="px-3 py-3 text-right text-xs font-semibold text-gray-500 min-w-[90px]">합계</th>
               </tr>
             </thead>
-            <tbody>
+            <tbody className="block @5xl:table-row-group">
               {rows.map((row, ri) => (
-                <tr key={row.key} className={`border-b border-[#1A1A1A] ${ri % 2 === 0 ? 'bg-[#0C0C0C]' : 'bg-[#0A0A0A]'}`}>
-                  <td className="sticky left-0 z-10 px-4 py-2 font-semibold text-gray-200 text-sm whitespace-nowrap"
+                <tr key={row.key} className={`grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-2 p-3 @5xl:table-row @5xl:p-0 border-b border-[#1A1A1A] ${ri % 2 === 0 ? 'bg-[#0C0C0C]' : 'bg-[#0A0A0A]'}`}>
+                  <td className="col-start-1 row-start-1 break-words font-semibold text-gray-200 @5xl:sticky @5xl:left-0 @5xl:z-10 @5xl:px-4 @5xl:py-2"
                     style={{ backgroundColor: ri % 2 === 0 ? '#0C0C0C' : '#0A0A0A' }}>
                     {row.label}
                   </td>
-                  {MONTHS.map((_, mi) => {
+                  {MONTHS.map((month, mi) => {
                     const recs = recordsFor(row.key, mi + 1);
                     return (
-                      <td key={mi} className="px-1.5 py-2 align-top">
+                      <td key={mi} className={`col-span-2 align-top @5xl:table-cell @5xl:px-1.5 @5xl:py-2 ${recs.length ? 'grid grid-cols-[2.5rem_minmax(0,1fr)] gap-2' : 'hidden'}`}>
+                        <span className="py-1.5 text-xs text-gray-400 @5xl:hidden">{month}</span>
                         {recs.length > 0 && (
                           <div className="flex flex-col gap-1">
                             {recs.map((rec, i) => (
                               <div key={i} className="rounded-lg border border-[#2A2A2A] bg-[#161616] px-2 py-1.5">
-                                <div className="mb-1 text-[10px] text-gray-500">{rec.date.slice(8)}일 · ₩{(rec.amount / 10000).toFixed(0)}만</div>
+                                <div className="mb-1 text-xs text-gray-400 @5xl:text-[10px]">{rec.date.slice(8)}일 · ₩{(rec.amount / 10000).toFixed(0)}만</div>
                                 <div className="flex flex-wrap gap-0.5">
                                   {rec.details.map(d => (
-                                    <span key={d} className={`rounded border px-1 py-0.5 text-[9px] font-medium ${DETAIL_COLOR[d] ?? 'bg-gray-500/20 text-gray-400 border-gray-500/30'}`}>
+                                    <span key={d} className={`break-all rounded border px-1 py-0.5 text-xs @5xl:text-[9px] font-medium ${DETAIL_COLOR[d] ?? 'bg-gray-500/20 text-gray-400 border-gray-500/30'}`}>
                                       {d}
                                     </span>
                                   ))}
@@ -423,15 +405,15 @@ function MaintenanceGrid() {
                       </td>
                     );
                   })}
-                  <td className="px-3 py-2 text-right align-top text-sm font-semibold text-emerald-400 whitespace-nowrap">
+                  <td className="col-start-2 row-start-1 @5xl:px-3 @5xl:py-2 text-right align-top text-sm font-semibold text-emerald-400 whitespace-nowrap">
                     ₩{yearTotal(row.key).toLocaleString('ko-KR')}
                   </td>
                 </tr>
               ))}
               {/* 총합 */}
-              <tr className="border-t-2 border-[#2A2A2A] bg-[#0E0E0E]">
+              <tr className="flex items-center justify-between @5xl:table-row border-t-2 border-[#2A2A2A] bg-[#0E0E0E]">
                 <td className="sticky left-0 z-10 bg-[#0E0E0E] px-4 py-2.5 text-sm font-bold text-white">총합</td>
-                <td colSpan={12} />
+                <td colSpan={12} className="hidden @5xl:table-cell" />
                 <td className="px-3 py-2.5 text-right text-sm font-bold text-emerald-400 whitespace-nowrap">
                   ₩{grandTotal.toLocaleString('ko-KR')}
                 </td>
@@ -448,9 +430,9 @@ function MaintenanceGrid() {
 
 function StatCard({ title, value, subtitle, color }: { title: string; value: string; subtitle?: string; color?: string }) {
   return (
-    <div className="rounded-xl border border-[#2A2A2A] bg-[#111] p-5 shadow-sm">
+    <div className="min-w-0 rounded-xl border border-[#2A2A2A] bg-[#111] p-3 shadow-sm sm:p-5">
       <p className="text-sm text-gray-400">{title}</p>
-      <p className="mt-2 text-3xl font-bold" style={{ color: color ?? '#fff' }}>{value}</p>
+      <p className="mt-2 text-2xl sm:text-3xl font-bold" style={{ color: color ?? '#fff' }}>{value}</p>
       {subtitle && <p className="mt-1 text-xs text-gray-500">{subtitle}</p>}
     </div>
   );
@@ -556,47 +538,47 @@ export default function StatsPage() {
   return (
     <main className="w-full space-y-6">
       {/* 현황 카드 */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 gap-2 sm:gap-4 lg:grid-cols-4">
         {([
           { key: null,                        title: "총 방 개수",   value: `${stats.totalRooms}개`,    subtitle: "전체 관리 방" },
           { key: "occupied" as RoomModalType, title: "총 입실자 수", value: `${stats.occupiedRooms}명`, subtitle: `${stats.occupancyRate}% 입실률` },
           { key: "vacant"   as RoomModalType, title: "현재 공실",   value: `${stats.vacantRooms}개`,   subtitle: "즉시 입실 가능" },
           { key: "contract" as RoomModalType, title: "계약",        value: `${stats.contractRooms}개`, subtitle: "계약 진행 방" },
-        ] as const).map((stat, idx) => (
-          <div
-            key={idx}
-            onClick={() => stat.key && setActiveModal(stat.key)}
-            className={`rounded-xl border border-[#2A2A2A] bg-[#111] p-6 shadow-sm transition-colors ${
-              stat.key ? "cursor-pointer hover:border-[#3A3A3A] hover:bg-[#161616]" : ""
-            }`}
-          >
-            <h3 className="text-sm font-medium text-gray-400">{stat.title}</h3>
-            <p className="mt-2 text-3xl font-bold text-white">{stat.value}</p>
-            <p className="mt-1 text-sm text-gray-500">{stat.subtitle}</p>
-          </div>
-        ))}
+        ] as const).map((stat) => {
+          const kind = stat.key;
+          const Tile = kind ? 'button' : 'div';
+          return (
+            <Tile key={stat.title} onClick={kind ? () => setActiveModal(kind) : undefined}
+              className={`min-w-0 rounded-xl border border-[#2A2A2A] bg-[#111] p-3 text-left shadow-sm sm:p-6 ${kind ? 'hover:bg-[#161616]' : ''}`}>
+              <span className="block text-sm font-medium text-gray-400">{stat.title}</span>
+              <span className="mt-2 block text-2xl font-bold text-white sm:text-3xl">{stat.value}</span>
+              <span className="mt-1 block text-xs text-gray-500 sm:text-sm">{stat.subtitle}</span>
+            </Tile>
+          );
+        })}
       </div>
 
       {/* 요약 카드 */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 gap-2 sm:gap-4 lg:grid-cols-4">
         <StatCard title="전체 방" value={`${stats.totalRooms}개`} subtitle="관리 호실 수" />
         <StatCard title="입실률" value={`${stats.occupancyRate}%`} subtitle={`${stats.occupiedRooms}명 입실 중`} color="#818cf8" />
         <StatCard title="이번 달 예상 수입" value={fmtWon(thisMonthRevenue)} subtitle="입실 중 호실 기준" color="#4ade80" />
         <StatCard title="미납" value={`${overdueCount}건`} subtitle="즉시 연락 필요" color={overdueCount > 0 ? '#f87171' : '#4ade80'} />
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-2">
         {/* 납부 상태 */}
-        <div className="rounded-xl border border-[#2A2A2A] bg-[#111] p-6 shadow-sm">
-          <div className="mb-5 flex items-center justify-between">
+        <div className="@container min-w-0 rounded-xl border border-[#2A2A2A] bg-[#111] p-3 sm:p-6 shadow-sm">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-base font-semibold text-white">납부 상태 현황</h2>
             <div className="flex items-center gap-2">
               {/* 월 네비게이션 */}
               <div className="flex items-center gap-0.5">
                 <button
+                  aria-label="이전 달"
                   onClick={() => setPaymentMonthIdx(i => Math.max(0, i - 1))}
                   disabled={paymentMonthIdx === 0}
-                  className="flex h-6 w-6 items-center justify-center rounded text-gray-400 hover:text-white disabled:opacity-30 transition-colors"
+                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded text-gray-400 hover:text-white disabled:opacity-30 transition-colors"
                 >
                   <ChevronLeft size={14} />
                 </button>
@@ -604,16 +586,17 @@ export default function StatsPage() {
                   {monthlyRevenue[paymentMonthIdx]?.year}년 {monthlyRevenue[paymentMonthIdx]?.month}월
                 </span>
                 <button
+                  aria-label="다음 달"
                   onClick={() => setPaymentMonthIdx(i => Math.min(monthlyRevenue.length - 1, i + 1))}
                   disabled={paymentMonthIdx === monthlyRevenue.length - 1}
-                  className="flex h-6 w-6 items-center justify-center rounded text-gray-400 hover:text-white disabled:opacity-30 transition-colors"
+                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded text-gray-400 hover:text-white disabled:opacity-30 transition-colors"
                 >
                   <ChevronRight size={14} />
                 </button>
               </div>
               <button
                 onClick={() => setDetailIdx(paymentMonthIdx)}
-                className="rounded-lg border border-[#2A2A2A] bg-[#1A1A1A] px-3 py-1.5 text-xs font-medium text-gray-300 hover:border-indigo-500/50 hover:text-white transition-colors"
+                className="min-h-11 whitespace-nowrap rounded-lg border border-[#2A2A2A] bg-[#1A1A1A] px-2 py-1.5 text-xs font-medium text-gray-300 hover:border-indigo-500/50 hover:text-white transition-colors"
               >
                 자세히 보기
               </button>
@@ -627,18 +610,18 @@ export default function StatsPage() {
         </div>
 
         {/* 월별 수입 추이 */}
-        <div className="rounded-xl border border-[#2A2A2A] bg-[#111] p-6 shadow-sm">
-        <div className="mb-5 flex items-center justify-between">
+        <div className="@container min-w-0 rounded-xl border border-[#2A2A2A] bg-[#111] p-3 sm:p-6 shadow-sm">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-base font-semibold text-white">월별 예상 수입 추이</h2>
           <button
             onClick={() => setDetailIdx(monthlyRevenue.length - 1)}
-            className="rounded-lg border border-[#2A2A2A] bg-[#1A1A1A] px-3 py-1.5 text-xs font-medium text-gray-300 hover:border-indigo-500/50 hover:text-white transition-colors"
+            className="min-h-11 whitespace-nowrap rounded-lg border border-[#2A2A2A] bg-[#1A1A1A] px-2 py-1.5 text-xs font-medium text-gray-300 hover:border-indigo-500/50 hover:text-white transition-colors"
           >
             자세히 보기
           </button>
         </div>
         <BarChart data={monthlyRevenue} height={160} onBarClick={(i) => setDetailIdx(i)} />
-        <p className="mt-2 text-center text-[11px] text-gray-600">막대를 클릭하면 해당 월 상세를 볼 수 있습니다.</p>
+        <p className="mt-2 text-center text-[11px] text-gray-600">막대를 선택하면 해당 월 상세를 볼 수 있습니다.</p>
         </div>
       </div>
 
@@ -647,6 +630,8 @@ export default function StatsPage() {
 
       {/* 연간 유지보수 현황 */}
       <MaintenanceGrid />
+
+      <RoomListModal type={activeModal} rooms={modalRooms} onClose={() => setActiveModal(null)} />
 
       {/* 월별 상세 모달 */}
       {detailIdx !== null && (

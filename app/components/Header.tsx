@@ -74,7 +74,7 @@ export default function Header({ collapsed, onToggle, onMobileMenu, onNewResiden
           {/* 모바일 — 드로어 열기 */}
           <button
             onClick={onMobileMenu}
-            className="flex items-center justify-center rounded-lg p-2 text-gray-400 transition-colors hover:bg-[#1A1A1A] hover:text-white lg:hidden"
+            className="flex size-11 items-center justify-center rounded-lg text-gray-400 transition-colors hover:bg-[#1A1A1A] hover:text-white lg:hidden"
             title="메뉴 열기"
           >
             <Menu className="h-5 w-5" />
@@ -101,20 +101,12 @@ export default function Header({ collapsed, onToggle, onMobileMenu, onNewResiden
           <button
             type="button"
             onClick={onNewResident}
-            className="hidden sm:flex items-center gap-2 rounded-lg border border-indigo-500/30 bg-indigo-500/10 px-3 py-1.5 text-sm font-medium text-indigo-300 hover:bg-indigo-500/20 transition-colors"
-          >
-            <UserPlus className="h-4 w-4" />
-            신규 입실자 등록
-          </button>
-
-          {/* 모바일 — 아이콘만 (위 버튼이 sm 미만에서 숨으므로) */}
-          <button
-            type="button"
-            onClick={onNewResident}
+            aria-label="신규 입실자 등록"
             title="신규 입실자 등록"
-            className="flex items-center justify-center rounded-lg border border-indigo-500/30 bg-indigo-500/10 p-2 text-indigo-300 transition-colors hover:bg-indigo-500/20 sm:hidden"
+            className="flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-lg border border-indigo-500/30 bg-indigo-500/10 px-2 text-sm font-medium text-indigo-300 transition-colors hover:bg-indigo-500/20 sm:px-3"
           >
-            <UserPlus className="h-4 w-4" />
+            <UserPlus className="h-5 w-5" />
+            <span className="hidden sm:inline">신규 입실자 등록</span>
           </button>
 
           {/* 업데이트 소식 */}
@@ -122,7 +114,8 @@ export default function Header({ collapsed, onToggle, onMobileMenu, onNewResiden
             type="button"
             onClick={openChangelog}
             title="업데이트 소식"
-            className="relative flex items-center justify-center rounded-lg p-2 text-gray-400 transition-colors hover:bg-[#1A1A1A] hover:text-white"
+            aria-label="업데이트 소식"
+            className="relative flex size-11 items-center justify-center rounded-lg text-gray-400 transition-colors hover:bg-[#1A1A1A] hover:text-white"
           >
             <Bell className="h-5 w-5" />
             {hasUnread && (
@@ -135,7 +128,9 @@ export default function Header({ collapsed, onToggle, onMobileMenu, onNewResiden
             <button
               type="button"
               onClick={() => setShowProfile((v) => !v)}
-              className="flex rounded-full transition-transform active:scale-95"
+              aria-label="계정 메뉴"
+              aria-expanded={showProfile}
+              className="flex size-11 items-center justify-center rounded-full transition-transform active:scale-95"
             >
               <div className="h-8 w-8 rounded-full bg-gradient-to-tr from-indigo-500 to-purple-500 flex items-center justify-center font-bold text-white shadow-lg text-sm">
                 {initials}
@@ -143,7 +138,7 @@ export default function Header({ collapsed, onToggle, onMobileMenu, onNewResiden
             </button>
 
             {showProfile && (
-              <div className="absolute right-0 top-full mt-2 z-50 w-64 rounded-xl border border-[#2A2A2A] bg-[#111] shadow-2xl overflow-hidden">
+              <div className="absolute right-0 top-full mt-2 z-50 max-h-[calc(100dvh-4rem)] w-64 max-w-[calc(100vw-1.5rem)] overflow-y-auto rounded-xl border border-[#2A2A2A] bg-[#111] shadow-2xl">
                 {/* 계정 정보 */}
                 <div className="flex items-center gap-3 px-4 py-3.5 border-b border-[#2A2A2A]">
                   <div className="h-9 w-9 shrink-0 rounded-full bg-gradient-to-tr from-indigo-500 to-purple-500 flex items-center justify-center font-bold text-white text-sm">
@@ -151,7 +146,7 @@ export default function Header({ collapsed, onToggle, onMobileMenu, onNewResiden
                   </div>
                   <div className="min-w-0">
                     <p className="text-xs text-gray-500 mb-0.5">로그인된 계정</p>
-                    <p className="text-sm font-medium text-white truncate">{email ?? '—'}</p>
+                    <p className="text-sm break-all font-medium text-white">{email ?? '—'}</p>
                   </div>
                 </div>
 

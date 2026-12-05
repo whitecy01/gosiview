@@ -51,7 +51,7 @@ export default function Floor4({ rooms, selectedRoom, onSelectRoom }: FloorProps
         <div
           key={label}
           style={{ top, left, width, height }}
-          className="absolute flex items-center justify-center bg-white/90 text-[#222] text-[26px] font-bold leading-none rounded pointer-events-none"
+          className="absolute flex items-center justify-center bg-white/90 text-[#222] text-[10px] sm:text-[26px] font-bold leading-none rounded pointer-events-none"
         >
           {label}
         </div>

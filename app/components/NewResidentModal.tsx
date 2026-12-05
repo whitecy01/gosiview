@@ -88,7 +88,7 @@ export default function NewResidentModal({ onClose, initialRoomId = '' }: NewRes
   const selectedRoom = effectiveRooms.find((r) => r.id === roomId);
   const monthlyRent = selectedRoom ? `₩${selectedRoom.monthlyPriceRaw.toLocaleString()}` : null;
 
-  const inputCls = "w-full rounded-lg border border-[#2A2A2A] bg-[#1A1A1A] px-3 py-2.5 text-sm text-white outline-none transition-colors placeholder:text-gray-600 focus:border-indigo-500 [color-scheme:dark]";
+  const inputCls = "min-w-0 min-h-11 w-full rounded-lg border border-[#2A2A2A] bg-[#1A1A1A] px-3 py-2.5 text-base sm:text-sm text-white outline-none transition-colors placeholder:text-gray-600 focus:border-indigo-500 [color-scheme:dark]";
 
   function handleContractStartChange(val: string) {
     setContractMoveInDate(val);
@@ -152,8 +152,8 @@ export default function NewResidentModal({ onClose, initialRoomId = '' }: NewRes
   // 성공 화면
   if (submitted) {
     return (
-      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-        <div className="w-full max-w-md rounded-2xl border border-[#2A2A2A] bg-[#111] p-8 shadow-2xl text-center">
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-2 sm:p-4">
+        <div role="dialog" aria-modal="true" aria-label="등록 완료" className="max-h-[calc(100dvh-2rem)] overflow-y-auto break-words w-full max-w-md rounded-2xl border border-[#2A2A2A] bg-[#111] p-8 shadow-2xl text-center">
           <div className="flex justify-center mb-4">
             <CheckCircle2 className="h-16 w-16 text-emerald-400" />
           </div>
@@ -176,25 +176,25 @@ export default function NewResidentModal({ onClose, initialRoomId = '' }: NewRes
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-      <div className="w-full max-w-lg rounded-2xl border border-[#2A2A2A] bg-[#111] shadow-2xl flex flex-col max-h-[90vh]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-2 sm:p-4">
+      <div role="dialog" aria-modal="true" aria-label="신규 입실자 등록" className="w-full max-w-lg rounded-2xl border border-[#2A2A2A] bg-[#111] shadow-2xl flex flex-col max-h-[calc(100dvh-1rem)] sm:max-h-[90dvh]">
         {/* 헤더 */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-[#2A2A2A]">
+        <div className="flex items-center justify-between px-3 py-1.5 sm:px-6 sm:py-3 border-b border-[#2A2A2A]">
           <div className="flex items-center gap-2">
             <UserPlus className="h-5 w-5 text-indigo-400" />
             <h2 className="text-base font-semibold text-white">신규 입실자 등록</h2>
           </div>
           <button
             onClick={onClose}
-            className="rounded-lg p-1.5 text-gray-400 hover:bg-[#2A2A2A] hover:text-white transition-colors"
+            aria-label="신규 입실자 등록 닫기" className="grid size-11 place-items-center rounded-lg text-gray-400 hover:bg-[#2A2A2A] hover:text-white transition-colors"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
         {/* 폼 */}
-        <form onSubmit={handleSubmit} className="overflow-y-auto flex-1">
-          <div className="px-6 py-5 space-y-5">
+        <form onSubmit={handleSubmit} className="min-h-0 overflow-y-auto overscroll-contain flex-1">
+          <div className="px-3 py-4 sm:px-6 sm:py-5 space-y-5">
 
             {/* 호실 선택 */}
             <div>
@@ -210,7 +210,7 @@ export default function NewResidentModal({ onClose, initialRoomId = '' }: NewRes
                     required
                     value={roomId}
                     onChange={(e) => setRoomId(e.target.value)}
-                    className="w-full appearance-none rounded-lg border border-[#2A2A2A] bg-[#1A1A1A] px-3 py-2.5 text-sm text-white focus:border-indigo-500 focus:outline-none transition-colors pr-8"
+                    className="min-w-0 min-h-11 w-full appearance-none rounded-lg border border-[#2A2A2A] bg-[#1A1A1A] px-3 py-2.5 text-base sm:text-sm text-white focus:border-indigo-500 focus:outline-none transition-colors pr-8"
                   >
                     <option value="">공실 호실을 선택하세요</option>
                     {[1, 2, 3, 4, 5, 6].map((floor) => {
@@ -241,7 +241,7 @@ export default function NewResidentModal({ onClose, initialRoomId = '' }: NewRes
             {/* 기본 정보 */}
             <div>
               <p className="mb-2 text-[10px] font-semibold uppercase tracking-wide text-gray-600">기본 정보</p>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 min-[480px]:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs text-gray-400 mb-1.5">이름 <span className="text-rose-400">*</span></label>
                   <input
@@ -265,7 +265,7 @@ export default function NewResidentModal({ onClose, initialRoomId = '' }: NewRes
                   />
                 </div>
               </div>
-              <div className="grid grid-cols-2 gap-3 mt-3">
+              <div className="grid grid-cols-1 min-[480px]:grid-cols-2 gap-3 mt-3">
                 <div>
                   <label className="block text-xs text-gray-400 mb-1.5">성별 <span className="text-rose-400">*</span></label>
                   <div className="flex rounded-lg border border-[#2A2A2A] overflow-hidden">
@@ -312,7 +312,7 @@ export default function NewResidentModal({ onClose, initialRoomId = '' }: NewRes
                   className={inputCls}
                 />
               </div>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 min-[480px]:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs text-gray-400 mb-1.5">실제 납부 월세</label>
                   <div className="flex items-center gap-1.5">
@@ -344,7 +344,7 @@ export default function NewResidentModal({ onClose, initialRoomId = '' }: NewRes
                   </div>
                 </div>
               </div>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 min-[480px]:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs text-gray-400 mb-1.5">계약금</label>
                   <div className="flex items-center gap-1.5">
@@ -361,7 +361,7 @@ export default function NewResidentModal({ onClose, initialRoomId = '' }: NewRes
                   </div>
                 </div>
               </div>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 min-[480px]:grid-cols-2 gap-3">
                 <div>
                   <div className="flex items-center justify-between mb-1.5">
                     <label className="text-xs text-gray-400">거주 목적</label>
@@ -377,7 +377,7 @@ export default function NewResidentModal({ onClose, initialRoomId = '' }: NewRes
                         value={purpose}
                         onChange={(e) => setPurpose(e.target.value)}
                         placeholder="직접 입력"
-                        className="w-full rounded-lg border border-[#2A2A2A] bg-[#1A1A1A] px-3 py-2.5 text-sm text-white outline-none focus:border-indigo-500 transition-colors placeholder:text-gray-600"
+                        className="min-w-0 min-h-11 w-full rounded-lg border border-[#2A2A2A] bg-[#1A1A1A] px-3 py-2.5 text-base sm:text-sm text-white outline-none focus:border-indigo-500 transition-colors placeholder:text-gray-600"
                       />
                       <button type="button" onClick={() => { setPurposeCustom(false); setPurpose(''); }}
                         className="shrink-0 flex items-center justify-center h-10 w-10 rounded-lg border border-[#2A2A2A] text-gray-500 hover:text-white transition-colors">
@@ -388,7 +388,7 @@ export default function NewResidentModal({ onClose, initialRoomId = '' }: NewRes
                     <select value={purpose} onChange={(e) => {
                       if (e.target.value === '__custom__') { setPurposeCustom(true); setPurpose(''); }
                       else setPurpose(e.target.value);
-                    }} className="w-full rounded-lg border border-[#2A2A2A] bg-[#1A1A1A] px-3 py-2.5 text-sm text-white outline-none transition-colors focus:border-indigo-500 appearance-none">
+                    }} className="min-w-0 min-h-11 w-full rounded-lg border border-[#2A2A2A] bg-[#1A1A1A] px-3 py-2.5 text-base sm:text-sm text-white outline-none transition-colors focus:border-indigo-500 appearance-none">
                       <option value="">선택 안 함</option>
                       {allPurposes.map((p) => <option key={p} value={p}>{p}</option>)}
                       <option value="__custom__">+ 직접 입력</option>
@@ -410,7 +410,7 @@ export default function NewResidentModal({ onClose, initialRoomId = '' }: NewRes
                         value={realEstateAgency}
                         onChange={(e) => setRealEstateAgency(e.target.value)}
                         placeholder="직접 입력"
-                        className="w-full rounded-lg border border-[#2A2A2A] bg-[#1A1A1A] px-3 py-2.5 text-sm text-white outline-none focus:border-indigo-500 transition-colors placeholder:text-gray-600"
+                        className="min-w-0 min-h-11 w-full rounded-lg border border-[#2A2A2A] bg-[#1A1A1A] px-3 py-2.5 text-base sm:text-sm text-white outline-none focus:border-indigo-500 transition-colors placeholder:text-gray-600"
                       />
                       <button type="button" onClick={() => { setAgencyCustom(false); setRealEstateAgency(''); }}
                         className="shrink-0 flex items-center justify-center h-10 w-10 rounded-lg border border-[#2A2A2A] text-gray-500 hover:text-white transition-colors">
@@ -421,7 +421,7 @@ export default function NewResidentModal({ onClose, initialRoomId = '' }: NewRes
                     <select value={realEstateAgency} onChange={(e) => {
                       if (e.target.value === '__custom__') { setAgencyCustom(true); setRealEstateAgency(''); }
                       else setRealEstateAgency(e.target.value);
-                    }} className="w-full rounded-lg border border-[#2A2A2A] bg-[#1A1A1A] px-3 py-2.5 text-sm text-white outline-none transition-colors focus:border-indigo-500 appearance-none">
+                    }} className="min-w-0 min-h-11 w-full rounded-lg border border-[#2A2A2A] bg-[#1A1A1A] px-3 py-2.5 text-base sm:text-sm text-white outline-none transition-colors focus:border-indigo-500 appearance-none">
                       <option value="">선택 안 함</option>
                       {allAgencies.map((a) => <option key={a} value={a}>{a}</option>)}
                       <option value="__custom__">+ 직접 입력</option>
@@ -434,7 +434,7 @@ export default function NewResidentModal({ onClose, initialRoomId = '' }: NewRes
             {/* 입실 정보 */}
             <div className="rounded-lg border border-amber-500/20 bg-amber-500/5 p-3 space-y-3">
               <p className="text-[10px] font-semibold uppercase tracking-wide text-amber-400">입실 정보</p>
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <div className="grid grid-cols-1 gap-3 min-[480px]:grid-cols-2">
                 <div>
                   <label className="block text-xs text-gray-400 mb-1.5">입실일 <span className="text-rose-400">*</span></label>
                   <input
@@ -491,7 +491,7 @@ export default function NewResidentModal({ onClose, initialRoomId = '' }: NewRes
           </div>
 
           {/* 푸터 */}
-          <div className="px-6 py-4 border-t border-[#2A2A2A] space-y-3">
+          <div className="px-3 sm:px-6 py-4 border-t border-[#2A2A2A] space-y-3">
             {saveError && (
               <p className="rounded-lg border border-rose-500/20 bg-rose-500/10 px-3 py-2 text-xs text-rose-400">
                 {saveError}

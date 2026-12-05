@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useMemo, useEffect } from "react";
+import styles from "./TenantListTable.module.css";
 import { useRouter } from "next/navigation";
 import { X, Search, CalendarDays, Wrench, ChevronRight, Plus, Trash2, Pencil, History, Settings, LayoutGrid, List } from "lucide-react";
 import { OptionsManagerModal, SingleOptionManagerModal, DEFAULT_PURPOSES, DEFAULT_AGENCIES, DEFAULT_DETAIL_OPTIONS, DEFAULT_DEDUCTION_REASONS, DEFAULT_PAYMENT_METHODS, PURPOSES_LS_KEY, AGENCIES_LS_KEY, DETAIL_OPTIONS_LS_KEY, DEDUCTION_REASONS_LS_KEY, PAYMENT_METHODS_LS_KEY, readOptions } from "./OptionsManagerModal";
@@ -100,7 +101,7 @@ function ResidentForm({
   onPurposesChange: (v: string[]) => void;
   onAgenciesChange: (v: string[]) => void;
 }) {
-  const inputCls = "w-full rounded-lg border border-[#2A2A2A] bg-[#1A1A1A] px-3 py-2 text-sm text-white outline-none transition-colors placeholder:text-gray-600 focus:border-indigo-500 [color-scheme:dark]";
+  const inputCls = "min-w-0 w-full rounded-lg border border-[#2A2A2A] bg-[#1A1A1A] px-3 py-2 text-sm text-white outline-none transition-colors placeholder:text-gray-600 focus:border-indigo-500 [color-scheme:dark]";
   const selectCls = "w-full rounded-lg border border-[#2A2A2A] bg-[#1A1A1A] px-3 py-2 text-sm text-white outline-none transition-colors focus:border-indigo-500 appearance-none";
 
   const [optionsTarget, setOptionsTarget] = useState<'purpose' | 'agency' | null>(null);
@@ -426,10 +427,10 @@ function ScheduledInfoModal({
   return (
     <>
       <div className="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm" onClick={onClose} />
-      <div className="fixed left-1/2 top-1/2 z-50 w-full max-w-4xl -translate-x-1/2 -translate-y-1/2 rounded-2xl border border-[#2A2A2A] bg-[#0E0E0E] shadow-2xl max-h-[88vh] flex flex-col">
+      <div className="fixed left-1/2 top-1/2 z-50 w-full max-w-4xl -translate-x-1/2 -translate-y-1/2 rounded-2xl border border-[#2A2A2A] bg-[#0E0E0E] shadow-2xl max-h-[94dvh] overflow-y-auto overscroll-contain lg:max-h-[88vh] lg:flex lg:flex-col lg:overflow-hidden">
 
         {/* Header */}
-        <div className="border-b border-[#2A2A2A] px-6 py-5 shrink-0 space-y-4">
+        <div className="border-b border-[#2A2A2A] px-3 py-3 sm:px-6 sm:py-5 shrink-0 space-y-4">
           <div className="flex items-center justify-between">
             <div>
               <h3 className="text-base font-semibold text-white">입실 예약 현황</h3>
@@ -446,7 +447,7 @@ function ScheduledInfoModal({
               >
                 <Plus className="h-3.5 w-3.5" />예약 추가
               </button>
-              <button onClick={onClose} className="flex h-8 w-8 items-center justify-center rounded-lg text-gray-500 transition-colors hover:bg-[#1A1A1A] hover:text-white">
+              <button onClick={onClose} aria-label="닫기" className="flex h-11 w-11 sm:h-8 sm:w-8 items-center justify-center rounded-lg text-gray-500 transition-colors hover:bg-[#1A1A1A] hover:text-white">
                 <X className="h-4 w-4" />
               </button>
             </div>
@@ -509,7 +510,7 @@ function ScheduledInfoModal({
           })()}
         </div>
 
-        <div className="flex-1 overflow-y-auto">
+        <div className="lg:flex-1 lg:overflow-y-auto">
 
           {/* 타임라인 */}
           <div className="px-6 pt-5 pb-4">
@@ -843,15 +844,15 @@ function RoomManagementModal({
   }
 
   const hasRecordsInYear = records.some(r => r.date.startsWith(String(viewYear)));
-  const inputCls = "w-full rounded-lg border border-[#2A2A2A] bg-[#0D0D0D] px-3 py-1.5 text-xs text-white outline-none focus:border-amber-500 transition-colors";
+  const inputCls = "min-w-0 w-full rounded-lg border border-[#2A2A2A] bg-[#0D0D0D] px-3 py-1.5 text-xs text-white outline-none focus:border-amber-500 transition-colors";
 
   return (
     <>
       <div className="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm" onClick={onClose} />
-      <div className="fixed left-1/2 top-1/2 z-50 w-full max-w-5xl -translate-x-1/2 -translate-y-1/2 rounded-2xl border border-[#2A2A2A] bg-[#0E0E0E] shadow-2xl max-h-[90vh] flex flex-col">
+      <div className="fixed left-1/2 top-1/2 z-50 w-full max-w-5xl -translate-x-1/2 -translate-y-1/2 rounded-2xl border border-[#2A2A2A] bg-[#0E0E0E] shadow-2xl max-h-[94dvh] overflow-y-auto overscroll-contain lg:max-h-[90vh] lg:flex lg:flex-col lg:overflow-hidden">
 
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-[#2A2A2A] px-6 py-5 shrink-0">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#2A2A2A] px-3 py-3 sm:px-6 sm:py-5 shrink-0">
           <div className="flex items-center gap-4">
             <div>
               <h3 className="text-base font-semibold text-white">방 관리</h3>
@@ -868,7 +869,7 @@ function RoomManagementModal({
               className="flex items-center gap-1.5 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-1.5 text-xs font-medium text-amber-400 transition-colors hover:bg-amber-500/20">
               <Plus className="h-3.5 w-3.5" />추가
             </button>
-            <button onClick={onClose} className="flex h-8 w-8 items-center justify-center rounded-lg text-gray-500 transition-colors hover:bg-[#1A1A1A] hover:text-white">
+            <button onClick={onClose} aria-label="닫기" className="flex h-11 w-11 sm:h-8 sm:w-8 items-center justify-center rounded-lg text-gray-500 transition-colors hover:bg-[#1A1A1A] hover:text-white">
               <X className="h-4 w-4" />
             </button>
           </div>
@@ -956,7 +957,7 @@ function RoomManagementModal({
         )}
 
         {/* 월별 달력 뷰 */}
-        <div className="flex-1 overflow-y-auto p-6">
+        <div className="lg:flex-1 lg:overflow-y-auto p-6">
           {!hasRecordsInYear ? (
             <div className="flex flex-col items-center justify-center py-10 text-center">
               <Wrench className="h-8 w-8 text-gray-600 mb-3" />
@@ -1355,44 +1356,41 @@ export default function TenantListTable() {
     vacant: "공실",
     maintenance: "점검",
   };
-  const statusStyle: Record<string, string> = {
-    occupied: "bg-emerald-500/10 text-emerald-400 border-emerald-500/20",
-    contract: "bg-indigo-500/10 text-indigo-400 border-indigo-500/20",
-    vacant: "bg-gray-500/10 text-gray-400 border-gray-500/20",
-    maintenance: "bg-amber-500/10 text-amber-600 border-amber-500/20",
-  };
 
   return (
     <>
-      <div className={`rounded-xl border border-[#2A2A2A] bg-[#111] shadow-sm overflow-hidden ${viewMode === 'list' ? 'w-fit mx-auto' : 'w-full'}`}>
-        <div className="flex items-center justify-between border-b border-[#2A2A2A] px-6 py-4">
-          <div className="flex items-center rounded-lg border border-[#2A2A2A] bg-[#0D0D0D] p-1">
+      <div className={`rounded-xl border border-[#2A2A2A] bg-[#111] shadow-sm overflow-hidden ${viewMode === 'list' ? 'w-full max-w-full lg:mx-auto lg:w-fit' : 'w-full'}`}>
+        <div className="grid grid-cols-[1fr_auto] items-center gap-2 border-b border-[#2A2A2A] p-3 sm:flex sm:justify-between sm:px-6 sm:py-4">
+          <div className="flex w-fit items-center rounded-lg border border-[#2A2A2A] bg-[#0D0D0D] p-1">
             <button
+              aria-pressed={viewMode === 'list'}
               onClick={() => setViewMode('list')}
-              className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${viewMode === 'list' ? 'bg-indigo-500/20 text-indigo-300' : 'text-gray-500 hover:text-gray-300'}`}
+              className={`flex min-h-11 items-center gap-1.5 rounded-md sm:min-h-0 px-3 py-1.5 text-xs font-medium transition-colors ${viewMode === 'list' ? 'bg-indigo-500/20 text-indigo-300' : 'text-gray-500 hover:text-gray-300'}`}
             >
               <List className="h-3.5 w-3.5" />목록
             </button>
             <button
+              aria-pressed={viewMode === 'floor'}
               onClick={() => setViewMode('floor')}
-              className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${viewMode === 'floor' ? 'bg-indigo-500/20 text-indigo-300' : 'text-gray-500 hover:text-gray-300'}`}
+              className={`flex min-h-11 items-center gap-1.5 rounded-md sm:min-h-0 px-3 py-1.5 text-xs font-medium transition-colors ${viewMode === 'floor' ? 'bg-indigo-500/20 text-indigo-300' : 'text-gray-500 hover:text-gray-300'}`}
             >
               <LayoutGrid className="h-3.5 w-3.5" />층별
             </button>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="contents sm:flex sm:items-center sm:gap-2">
             <button
               onClick={() => setShowOptionsManager(true)}
               className="flex items-center gap-1.5 rounded-lg border border-[#2A2A2A] bg-[#1A1A1A] px-3 py-2.5 text-xs font-medium text-gray-400 transition-colors hover:border-indigo-500/50 hover:text-indigo-400"
             >
               <Settings className="h-3.5 w-3.5" />옵션 관리
             </button>
-            <label className="relative block">
+            <label className="relative col-span-2 block min-w-0">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-500" />
               <input
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
+                aria-label="호실, 이름, 연락처 검색"
                 placeholder="호실, 이름, 연락처 검색"
                 className="w-full rounded-lg border border-[#2A2A2A] bg-[#1A1A1A] py-3 pl-10 pr-4 text-sm text-white outline-none transition-colors placeholder:text-gray-500 focus:border-indigo-500 sm:w-64"
               />
@@ -1407,7 +1405,8 @@ export default function TenantListTable() {
             floors.map((f) => [f, filtered.filter((r) => r.floor === f).sort((a, b) => a.id.localeCompare(b.id))])
           );
           return (
-            <div className="grid grid-cols-1 gap-3 p-4 sm:grid-cols-3">
+            <div className="grid grid-cols-1 gap-3 p-2 sm:grid-cols-2 sm:p-4 xl:grid-cols-3">
+              {floors.length === 0 && <p className="col-span-full py-6 text-center text-xs text-gray-500">검색 결과가 없습니다.</p>}
               {floors.map((floor) => (
                 <div key={floor} className="flex-1 min-w-0 rounded-xl border border-[#2A2A2A] bg-[#0D0D0D] overflow-hidden">
                   {/* 층 헤더 */}
@@ -1419,11 +1418,11 @@ export default function TenantListTable() {
                   <table className="text-left text-xs whitespace-nowrap border-collapse w-full table-fixed">
                     <thead className="border-b border-[#2A2A2A] text-[10px] uppercase tracking-wide">
                       <tr>
-                        <th className="w-[15%] px-3 py-1 font-medium bg-indigo-500/10 text-indigo-400">호실</th>
-                        <th className="w-[35%] px-3 py-1 font-medium bg-violet-500/10 text-violet-400">이름</th>
-                        <th className="w-[15%] px-3 py-1 font-medium bg-[#1A1A1A] text-gray-400">납부</th>
-                        <th className="w-[20%] px-3 py-1 font-medium bg-amber-500/10 text-amber-400">납부일</th>
-                        <th className="w-[15%] px-3 py-1 font-medium bg-[#1A1A1A] text-gray-400">이력</th>
+                        <th className="w-[15%] px-1 py-1 sm:px-2 font-medium bg-indigo-500/10 text-indigo-400">호실</th>
+                        <th className="w-[29%] px-1 py-1 sm:px-2 font-medium bg-violet-500/10 text-violet-400">이름</th>
+                        <th className="w-[15%] px-1 py-1 sm:px-2 font-medium bg-[#1A1A1A] text-gray-400">납부</th>
+                        <th className="w-[22%] px-1 py-1 sm:px-2 font-medium bg-amber-500/10 text-amber-400">납부일</th>
+                        <th className="w-[19%] px-1 py-1 sm:px-2 font-medium bg-[#1A1A1A] text-gray-400">이력</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-[#1E1E1E]">
@@ -1434,13 +1433,13 @@ export default function TenantListTable() {
                         const info = getRentDueInfo(room.moveInDate, today, activeC?.payment_due_day);
                         return (
                           <tr key={room.id} className="hover:bg-[#161616] transition-colors cursor-pointer" onClick={() => router.push(`/residents/${room.id}`)}>
-                            <td className="px-3 py-1 bg-indigo-500/5">
+                            <td className="px-1 py-1 sm:px-2 bg-indigo-500/5">
                               <span className="font-bold text-indigo-400">{room.id}</span>
                             </td>
-                            <td className="px-3 py-1 bg-violet-500/5">
-                              <span className="text-violet-200 truncate">{room.resident ?? <span className="text-gray-600">-</span>}</span>
+                            <td className="px-1 py-1 sm:px-2 bg-violet-500/5">
+                              <span className="block truncate text-violet-200">{room.resident ?? <span className="text-gray-600">-</span>}</span>
                             </td>
-                            <td className="px-3 py-1">
+                            <td className="px-1 py-1 sm:px-2">
                               {room.status === 'occupied'
                                 ? isUnpaid
                                   ? <span className="inline-flex rounded-full border border-rose-500/40 bg-rose-500/10 px-1.5 py-0.5 text-[10px] font-semibold text-rose-400">미납</span>
@@ -1448,15 +1447,15 @@ export default function TenantListTable() {
                                 : <span className="text-gray-600">-</span>
                               }
                             </td>
-                            <td className="px-3 py-1 bg-amber-500/5">
+                            <td className="px-1 py-1 sm:px-2 bg-amber-500/5">
                               {info
                                 ? <span className="text-[10px] text-amber-300">매월 {info.day}일</span>
                                 : <span className="text-gray-600">-</span>
                               }
                             </td>
-                            <td className="px-3 py-1">
+                            <td className="px-1 py-1 sm:px-2">
                               <button onClick={(e) => { e.stopPropagation(); router.push(`/rooms/${room.id}/history`); }}
-                                className="flex items-center gap-1 rounded border border-[#2A2A2A] bg-[#1A1A1A] px-1.5 py-0.5 text-[10px] text-gray-400 hover:border-indigo-500/50 hover:text-indigo-400">
+                                className="flex min-h-11 items-center gap-1 rounded border sm:min-h-0 border-[#2A2A2A] bg-[#1A1A1A] px-1.5 py-0.5 text-[10px] text-gray-400 hover:border-indigo-500/50 hover:text-indigo-400">
                                 <History className="h-3 w-3" />이력
                                 {(historyCountByRoom[room.id] ?? 0) > 0 && (
                                   <span className="rounded-full bg-indigo-500/20 px-1 text-[9px] font-semibold text-indigo-400">{historyCountByRoom[room.id]}</span>
@@ -1476,7 +1475,7 @@ export default function TenantListTable() {
 
         {/* 목록 보기 */}
         {viewMode === 'list' && <div className="overflow-x-auto">
-          <table className="text-left text-xs whitespace-nowrap border-collapse">
+          <table aria-label="입실자 목록" className={`${styles.list} text-left text-xs whitespace-nowrap border-collapse`}>
             <thead className="border-b border-[#2A2A2A] text-[11px] uppercase tracking-wide">
               <tr>
                 <th className="min-w-[70px] px-3 py-1 font-medium bg-indigo-500/10 text-indigo-400">호실</th>
@@ -1498,30 +1497,35 @@ export default function TenantListTable() {
                 const hasMaintenance = roomRecords.length > 0;
 
                 return (
-                  <tr key={room.id} className="transition-colors hover:bg-[#161616]">
-                    <td className="px-3 py-1 bg-indigo-500/5">
+                  <tr key={room.id} className={`${styles.room} transition-colors hover:bg-[#161616]`}>
+                    <td className={`${styles.number} px-3 py-1 bg-indigo-500/5`}>
                       <span className="text-sm font-bold text-indigo-400">{room.id}호</span>
                     </td>
-                    <td className="px-3 py-1 bg-violet-500/5">
+                    <td className={`${styles.name} px-3 py-1 bg-violet-500/5`}>
                       {room.status === 'occupied' && room.resident ? (
                         <div className="flex items-center gap-1.5">
-                          <div className="flex h-6 w-6 items-center justify-center rounded-full bg-violet-500/10 border border-violet-500/20 text-[10px] font-bold text-violet-300">
+                          <div className="hidden h-6 w-6 lg:flex items-center justify-center rounded-full bg-violet-500/10 border border-violet-500/20 text-[10px] font-bold text-violet-300">
                             {room.resident[0]}
                           </div>
                           <span className="font-medium text-violet-200">{room.resident}</span>
                         </div>
                       ) : (
-                        <span className="text-gray-600">-</span>
+                        <>
+                          <span className="text-gray-400 lg:hidden">
+                            {room.status === "contract" && room.resident && `${room.resident} · `}{statusLabel[room.status]}
+                          </span>
+                          <span className="hidden text-gray-600 lg:inline">-</span>
+                        </>
                       )}
                     </td>
-                    <td className="px-3 py-1 bg-teal-500/5">
-                      <span className="font-medium text-teal-400">{room.status === 'occupied' ? (room.phone ?? "-") : "-"}</span>
+                    <td className={`${styles.phone} px-3 py-1 bg-teal-500/5`}>
+                      <span className={room.status === "occupied" ? "font-medium text-teal-400" : "hidden lg:inline"}>{room.status === 'occupied' ? (room.phone ?? "-") : "-"}</span>
                     </td>
-                    <td className="px-3 py-1">
+                    <td className={`${styles.payment} px-3 py-1`}>
                       {(() => {
-                        if (room.status !== 'occupied') return <span className="text-gray-600">-</span>;
+                        if (room.status !== 'occupied') return <span className="hidden text-gray-600 lg:inline">-</span>;
                         const contractId = activeContractByRoom[room.id];
-                        if (!contractId) return <span className="text-gray-600">-</span>;
+                        if (!contractId) return <span className="hidden text-gray-600 lg:inline">-</span>;
                         if (unpaidContractIds.has(contractId)) {
                           return (
                             <span className="inline-flex items-center gap-1 rounded-full border border-rose-500/40 bg-rose-500/10 px-2 py-0.5 text-[11px] font-semibold text-rose-400">
@@ -1536,12 +1540,12 @@ export default function TenantListTable() {
                         );
                       })()}
                     </td>
-                    <td className="px-3 py-1 bg-amber-500/5">
+                    <td className={`${styles.due} px-3 py-1 bg-amber-500/5`}>
                       {(() => {
                         if (room.status === "occupied") {
                           const activeC = contracts.find(c => c.id === activeContractByRoom[room.id]);
                           const info = getRentDueInfo(room.moveInDate, today, activeC?.payment_due_day);
-                          if (!info) return <span className="text-gray-600">-</span>;
+                          if (!info) return <span className="hidden text-gray-600 lg:inline">-</span>;
                           const { day, daysUntil } = info;
                           return (
                             <div className="flex flex-col gap-0.5">
@@ -1565,10 +1569,10 @@ export default function TenantListTable() {
                             </div>
                           );
                         }
-                        return <span className="text-gray-600">-</span>;
+                        return <span className="hidden text-gray-600 lg:inline">-</span>;
                       })()}
                     </td>
-                    <td className="px-3 py-1">
+                    <td className={`${styles.reservation} px-3 py-1`}>
                       <button
                         onClick={() => setScheduledRoom(room)}
                         className={`flex items-center gap-1 rounded border px-1.5 py-0.5 text-[10px] font-medium transition-colors ${
@@ -1577,11 +1581,12 @@ export default function TenantListTable() {
                             : "border-[#2A2A2A] bg-[#1A1A1A] text-gray-500 hover:text-gray-300"
                         }`}
                       >
-                        <CalendarDays className="h-3 w-3" />
-                        {hasScheduled ? `${roomScheduled.length}건` : "없음"}
+                        <CalendarDays className="hidden h-3 w-3 lg:block" />
+                        <span className="lg:hidden">예약</span>
+                        {hasScheduled ? `${roomScheduled.length}건` : <span className="hidden lg:inline">없음</span>}
                       </button>
                     </td>
-                    <td className="px-3 py-1">
+                    <td className={`${styles.maintenance} px-3 py-1`}>
                       <button
                         onClick={() => setManagementRoom(room)}
                         className={`flex items-center gap-1 rounded border px-1.5 py-0.5 text-[10px] font-medium transition-colors ${
@@ -1590,11 +1595,12 @@ export default function TenantListTable() {
                             : "border-[#2A2A2A] bg-[#1A1A1A] text-gray-500 hover:text-gray-300"
                         }`}
                       >
-                        <Wrench className="h-3 w-3" />
-                        {hasMaintenance ? `${roomRecords.length}건` : "없음"}
+                        <Wrench className="hidden h-3 w-3 lg:block" />
+                        <span className="lg:hidden">방 관리</span>
+                        {hasMaintenance ? `${roomRecords.length}건` : <span className="hidden lg:inline">없음</span>}
                       </button>
                     </td>
-                    <td className="px-3 py-1">
+                    <td className={`${styles.detail} px-3 py-1`}>
                       <button
                         onClick={() => router.push(`/residents/${room.id}`)}
                         className="flex items-center gap-1 rounded border border-[#2A2A2A] bg-[#1A1A1A] px-1.5 py-0.5 text-[10px] text-gray-400 transition-colors hover:border-indigo-500/50 hover:text-indigo-400"
@@ -1603,7 +1609,7 @@ export default function TenantListTable() {
                         <ChevronRight className="h-3 w-3" />
                       </button>
                     </td>
-                    <td className="px-3 py-1">
+                    <td className={`${styles.history} px-3 py-1`}>
                       <button
                         onClick={() => router.push(`/rooms/${room.id}/history`)}
                         className="flex items-center gap-1 rounded border border-[#2A2A2A] bg-[#1A1A1A] px-1.5 py-0.5 text-[10px] text-gray-400 transition-colors hover:border-indigo-500/50 hover:text-indigo-400"
@@ -1621,8 +1627,8 @@ export default function TenantListTable() {
                 );
               })}
               {filtered.length === 0 && (
-                <tr>
-                  <td colSpan={10} className="px-3 py-8 text-center text-xs text-gray-500">
+                <tr className="block lg:table-row">
+                  <td colSpan={9} className="block w-full px-3 py-8 text-center text-xs text-gray-500 lg:table-cell">
                     검색 결과가 없습니다.
                   </td>
                 </tr>

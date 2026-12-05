@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { type DbContract } from '@/app/lib/supabase-data';
 
 export type TrendUnit = 'day' | 'week' | 'month' | 'year';
@@ -59,14 +59,13 @@ function buildSeries(contracts: DbContract[], start: Date, end: Date, unit: Tren
 }
 
 export default function OccupancyTrendChart({
-  contracts, totalRooms, timelineStart, timelineEnd, unit, today,
+  contracts, totalRooms, timelineStart, timelineEnd, unit,
 }: {
   contracts: DbContract[];
   totalRooms: number;
   timelineStart: Date;
   timelineEnd: Date;
   unit: TrendUnit;
-  today: Date;
 }) {
   const points = useMemo(
     () => buildSeries(contracts, timelineStart, timelineEnd, unit),
@@ -76,8 +75,18 @@ export default function OccupancyTrendChart({
   const svgRef = useRef<SVGSVGElement>(null);
   const [hover, setHover] = useState<number | null>(null);
 
-  // 뷰박스 좌표계 (CSS로 100% 폭에 맞춤)
-  const W = 1000, H = 340;
+  const [W, setWidth] = useState(640);
+  useEffect(() => {
+    const svg = svgRef.current;
+    if (!svg) return;
+    const observer = new ResizeObserver(([entry]) => {
+      const width = Math.round(entry.contentRect.width);
+      if (width > 0) setWidth(width);
+    });
+    observer.observe(svg);
+    return () => observer.disconnect();
+  }, []);
+  const H = Math.min(340, Math.max(200, Math.round(W * 0.45)));
   const padL = 44, padR = 20, padT = 24, padB = 40;
   const plotW = W - padL - padR;
   const plotH = H - padT - padB;
@@ -94,37 +103,29 @@ export default function OccupancyTrendChart({
     : '';
 
   // Y축 눈금 (0, 1/2, max)
-  const yTicks = [0, Math.round(maxY / 2), maxY];
+  const yTicks = [...new Set([0, Math.round(maxY / 2), maxY])];
+  const labelStep = Math.max(1, Math.ceil((n - 1) / Math.max(1, Math.floor(plotW / 64))));
 
-  // X축 라벨: 최대 ~10개만
-  const labelStep = Math.max(1, Math.ceil(n / 10));
-
-  function onMove(e: React.MouseEvent<SVGSVGElement>) {
-    const svg = svgRef.current;
-    if (!svg || n === 0) return;
-    const rect = svg.getBoundingClientRect();
-    const vbX = ((e.clientX - rect.left) / rect.width) * W;
-    // 가장 가까운 점
-    let best = 0, bestD = Infinity;
-    for (let i = 0; i < n; i++) {
-      const d = Math.abs(x(i) - vbX);
-      if (d < bestD) { bestD = d; best = i; }
-    }
-    setHover(best);
+  function selectPoint(e: React.PointerEvent<SVGSVGElement>) {
+    if (!n) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const position = ((e.clientX - rect.left) * W / rect.width - padL) / plotW;
+    setHover(Math.round(Math.max(0, Math.min(1, position)) * (n - 1)));
   }
 
   const hp = hover != null ? points[hover] : null;
   const rate = hp ? Math.round((hp.count / (totalRooms || 1)) * 100) : 0;
 
   return (
-    <div className="rounded-2xl border border-[#2A2A2A] bg-[#111] p-5 shadow-sm">
+    <div className="@container rounded-2xl border border-[#2A2A2A] bg-[#111] p-2 shadow-sm sm:p-5">
       <svg
         ref={svgRef}
         viewBox={`0 0 ${W} ${H}`}
-        className="w-full"
-        style={{ height: 'auto' }}
-        onMouseMove={onMove}
-        onMouseLeave={() => setHover(null)}
+        aria-label="기간별 입실 인원 추이"
+        className="block h-[clamp(200px,45cqw,340px)] w-full [touch-action:pan-y_pinch-zoom]"
+        onPointerDown={selectPoint}
+        onPointerMove={selectPoint}
+        onPointerLeave={(e) => { if (e.pointerType === "mouse") setHover(null); }}
       >
         <defs>
           <linearGradient id="occFill" x1="0" y1="0" x2="0" y2="1">
@@ -143,10 +144,11 @@ export default function OccupancyTrendChart({
 
         {/* 영역 + 라인 */}
         {areaPath && <path d={areaPath} fill="url(#occFill)" />}
+        {n === 1 && <circle cx={x(0)} cy={y(points[0].count)} r="3" fill="#818cf8" />}
         {linePath && <path d={linePath} fill="none" stroke="#818cf8" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" />}
 
         {/* X 라벨 */}
-        {points.map((p, i) => (i % labelStep === 0 || i === n - 1) && (
+        {points.map((p, i) => (i === n - 1 || (i % labelStep === 0 && n - 1 - i >= labelStep / 2)) && (
           <text key={i} x={x(i)} y={H - 14} textAnchor="middle" fontSize="11" fill="#6b7280">{p.label}</text>
         ))}
 
@@ -162,7 +164,7 @@ export default function OccupancyTrendChart({
       {/* 툴팁 (하단 요약) */}
       <div className="mt-2 flex items-center justify-between px-1 text-sm">
         <span className="text-gray-500">
-          {hp ? `${hp.label}` : `${unit === 'year' ? '연' : unit === 'month' ? '월' : unit === 'week' ? '주' : '일'}별 입실 추이`}
+          {hp ? (unit === "week" || unit === "day" ? `${hp.date.getFullYear()}. ${hp.label}` : hp.label) : `${unit === 'year' ? '연' : unit === 'month' ? '월' : unit === 'week' ? '주' : '일'}별 입실 추이`}
         </span>
         {hp && (
           <span className="flex items-center gap-3">

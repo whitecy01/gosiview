@@ -517,15 +517,15 @@ export default function RoomDetailDrawer({ room, onClose }: Props) {
 
       {/* Drawer */}
       <div
-        className={`fixed right-0 top-0 z-50 flex h-full w-full max-w-[560px] flex-col border-l border-[#2A2A2A] bg-[#0E0E0E] shadow-2xl transition-transform duration-300 ease-in-out ${isOpen ? "translate-x-0" : "translate-x-full"}`}
+        className={`fixed right-0 top-0 z-50 flex h-dvh w-full max-w-[560px] flex-col border-l border-[#2A2A2A] bg-[#0E0E0E] shadow-2xl transition-transform duration-300 ease-in-out ${isOpen ? "translate-x-0" : "translate-x-full"}`}
       >
         {!room ? null : (
           <>
             {/* 헤더 */}
-            <div className="flex shrink-0 items-center justify-between border-b border-[#2A2A2A] px-5 py-4">
-              <div className="flex items-center gap-2.5">
+            <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-[#2A2A2A] px-3 py-2 sm:px-5 sm:py-4">
+              <div className="flex min-w-0 max-w-full items-center gap-2.5">
                 <span
-                  className={`rounded-full border px-2.5 py-1 text-xs font-medium ${
+                  className={`shrink-0 rounded-full border px-2.5 py-1 text-xs font-medium ${
                     room.status === "occupied" ? "border-indigo-500/20 bg-indigo-500/10 text-indigo-400"
                     : room.status === "vacant" ? "border-emerald-500/20 bg-emerald-500/10 text-emerald-400"
                     : "border-rose-500/20 bg-rose-500/10 text-rose-400"
@@ -533,10 +533,10 @@ export default function RoomDetailDrawer({ room, onClose }: Props) {
                 >
                   {room.status === "occupied" ? "입실 중" : room.status === "vacant" ? "공실" : "계약"}
                 </span>
-                <h2 className="text-base font-bold text-white">{room.name}</h2>
-                {room.resident && <span className="text-sm text-gray-400">· {room.resident}</span>}
+                <h2 className="shrink-0 text-base font-bold text-white">{room.name}</h2>
+                {room.resident && <span className="truncate text-sm text-gray-400">· {room.resident}</span>}
               </div>
-              <div className="flex items-center gap-2">
+              <div className="ml-auto flex shrink-0 items-center gap-2">
                 <button
                   onClick={() => router.push(`/rooms/${room.id}/history`)}
                   className="flex items-center gap-1.5 rounded-lg border border-[#2A2A2A] bg-[#1A1A1A] px-3 py-1.5 text-xs text-gray-400 transition-colors hover:text-white"
@@ -551,7 +551,7 @@ export default function RoomDetailDrawer({ room, onClose }: Props) {
                     <ExternalLink className="h-3.5 w-3.5" />상세 페이지
                   </button>
                 )}
-                <button onClick={onClose} className="flex h-8 w-8 items-center justify-center rounded-lg text-gray-400 transition-colors hover:bg-[#1A1A1A] hover:text-white">
+                <button onClick={onClose} aria-label="호실 상세 닫기" className="flex h-11 w-11 sm:h-8 sm:w-8 items-center justify-center rounded-lg text-gray-400 transition-colors hover:bg-[#1A1A1A] hover:text-white">
                   <X className="h-4 w-4" />
                 </button>
               </div>

@@ -472,13 +472,13 @@ export default function ContractDetailPanel({ contract: initialContract, onClose
       {/* 패널 */}
       <div className="w-full max-w-2xl overflow-y-auto bg-[#0D0D0D] border-l border-[#2A2A2A] flex flex-col">
         {/* 헤더 */}
-        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-[#2A2A2A] bg-[#0D0D0D] px-6 py-4">
+        <div className="sticky top-0 z-10 flex items-center justify-between gap-2 border-b border-[#2A2A2A] bg-[#0D0D0D] px-3 py-3 sm:px-6 sm:py-4">
           <div className="flex items-center gap-3">
             <div className={`flex h-9 w-9 items-center justify-center rounded-full text-sm font-bold ${contract.gender === '여' ? 'bg-rose-500/15 text-rose-400' : 'bg-indigo-500/15 text-indigo-400'}`}>
               {contract.name[0]}
             </div>
             <div>
-              <p className="font-bold text-white">{contract.name}</p>
+              <p className="break-all font-bold text-white">{contract.name}</p>
               <p className="text-xs text-gray-500">
                 {contract.status === 'completed' ? '퇴실 처리 완료' : '계약 중'} · {moveIn ? fmtDate(moveIn) : '—'} ~ {moveOut ? fmtDate(moveOut) : (contract.contract_start_end ? fmtDate(contract.contract_start_end) : '—')}
               </p>
@@ -486,7 +486,8 @@ export default function ContractDetailPanel({ contract: initialContract, onClose
           </div>
           <button
             onClick={onClose}
-            className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#2A2A2A] text-gray-400 hover:text-white transition-colors"
+            aria-label="계약 상세 닫기"
+            className="flex h-11 w-11 shrink-0 sm:h-8 sm:w-8 items-center justify-center rounded-lg border border-[#2A2A2A] text-gray-400 hover:text-white transition-colors"
           >
             <X className="h-4 w-4" />
           </button>
@@ -497,7 +498,7 @@ export default function ContractDetailPanel({ contract: initialContract, onClose
             <Loader2 className="h-6 w-6 animate-spin text-indigo-400" />
           </div>
         ) : (
-          <div className="flex-1 space-y-4 p-6">
+          <div className="min-w-0 flex-1 space-y-4 p-3 sm:p-6">
 
             {editingInfo ? (
               /* ── 기본 정보 / 계약 정보 / 금액 통합 편집 폼 ── */
